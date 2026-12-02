@@ -63,6 +63,8 @@ public final class ApplicationConstants {
     public static final String IMPORT_THREAD_PREFIX = "Import-";
     public static final String DEFAULT_OFFSET = "0";
     public static final String DEFAULT_LIMIT = "10";
+    public static final int LAST_UNITS_THRESHOLD = 20;
+    public static final int LOW_STOCK_THRESHOLD = 100;
 
     public static final String PRODUCT_MUST_NOT_BE_NULL = "Product must not be null";
     public static final String FILE_MUST_NOT_BE_NULL_OR_EMPTY = "File must not be null or empty";
