@@ -86,9 +86,24 @@ class InventoryServiceTest {
 
     @Test
     void updatePublishesOnlyWhenStockLabelChanges() {
-        Inventory current = inventory(10L, 20, true);
-        InventoryDTO input = dto(0, 7, 8, true);
-        InventoryDTO expected = dto(10, 7, 8, true);
+        Inventory current = inventory(10L, 21, true);
+        InventoryDTO input = dto(0, 7, 20, true);
+        InventoryDTO expected = dto(10, 7, 20, true);
+        when(inventoryRepository.findByProductIdAndActiveTrue(7L)).thenReturn(Mono.just(current));
+        when(inventoryRepository.save(current)).thenReturn(Mono.just(current));
+        when(inventoryMapper.toDto(current)).thenReturn(expected);
+
+        assertEquals(expected, inventoryService.update(7L, input).block());
+
+        verify(labelPublisher).publish(7L, "Last Units");
+        assertEquals(20, current.getStock());
+    }
+
+    @Test
+    void updatePublishesLowStockAtThreshold() {
+        Inventory current = inventory(10L, 101, true);
+        InventoryDTO input = dto(0, 7, 100, true);
+        InventoryDTO expected = dto(10, 7, 100, true);
         when(inventoryRepository.findByProductIdAndActiveTrue(7L)).thenReturn(Mono.just(current));
         when(inventoryRepository.save(current)).thenReturn(Mono.just(current));
         when(inventoryMapper.toDto(current)).thenReturn(expected);
@@ -96,7 +111,7 @@ class InventoryServiceTest {
         assertEquals(expected, inventoryService.update(7L, input).block());
 
         verify(labelPublisher).publish(7L, "Low Stock");
-        assertEquals(8, current.getStock());
+        assertEquals(100, current.getStock());
     }
 
     @Test

@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.buy_right_here.inventory_service.config.ApplicationConstants;
 import com.buy_right_here.inventory_service.inventory.dto.InventoryDTO;
 import com.buy_right_here.inventory_service.inventory.entity.Inventory;
 import com.buy_right_here.inventory_service.mapper.InventoryMapper;
@@ -20,8 +21,6 @@ import reactor.core.publisher.Mono;
 public class InventoryService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(InventoryService.class);
-    private static final int LAST_UNITS_THRESHOLD = 5;
-    private static final int LOW_STOCK_THRESHOLD = 10;
 
     private final InventoryRepository inventoryRepository;
     private final InventoryMapper inventoryMapper;
@@ -135,10 +134,10 @@ public class InventoryService {
         if (stock <= 0) {
             return "Sold Out";
         }
-        if (stock <= LAST_UNITS_THRESHOLD) {
+        if (stock <= ApplicationConstants.LAST_UNITS_THRESHOLD) {
             return "Last Units";
         }
-        if (stock <= LOW_STOCK_THRESHOLD) {
+        if (stock <= ApplicationConstants.LOW_STOCK_THRESHOLD) {
             return "Low Stock";
         }
         return "Stock";
