@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import productPlaceholder from '../assets/productPlaceholder.webp'
+import { StockLabel } from '../types/StockLabel'
 
 export type Product = {
   id: number
@@ -7,7 +8,7 @@ export type Product = {
   description: string
   price: number
   stock: number | null
-  stockLabel?: string
+  stockLabel?: StockLabel | null
   imageUrls?: string[]
   brand?: string
   rating?: number
@@ -36,19 +37,22 @@ export function ProductCardSkeleton() {
   )
 }
 
-function getStockStatus(product: Product) {
-  const label = product.stockLabel?.toLowerCase()
-  if (label === 'sold out' || product.stock === 0) {
-    return { text: 'Sold out', className: 'badge-error' }
+function getStockStatus(stockLabel?: StockLabel | null) {
+  switch (stockLabel) {
+    case StockLabel.SOLD_OUT:
+      return { text: 'Sold out', className: 'badge-error' }
+    case StockLabel.LAST_UNITS:
+    case StockLabel.LOW_STOCK:
+      return { text: 'Low stock', className: 'badge-warning' }
+    case StockLabel.IN_STOCK:
+      return { text: 'Stock', className: 'badge-success' }
+    default:
+      return null
   }
-  if (label === 'last units' || label === 'low stock' || (product.stock !== null && product.stock !== undefined && product.stock <= 10)) {
-    return { text: 'Low stock', className: 'badge-warning' }
-  }
-  return { text: 'Stock', className: 'badge-success' }
 }
 
 function ProductCard({ product }: ProductCardProps) {
-  const stockStatus = getStockStatus(product)
+  const stockStatus = getStockStatus(product.stockLabel)
   const imageUrl = product.imageUrls?.[0]
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
   const imageSource = imageUrl && failedImageUrl !== imageUrl ? imageUrl : productPlaceholder
@@ -71,9 +75,11 @@ function ProductCard({ product }: ProductCardProps) {
         <p className="min-h-11 text-sm text-base-content/60">{product.description}</p>
         <div className="card-actions mt-2 items-center justify-between">
           <strong className="text-lg text-base-content">{product.price.toFixed(2)} €</strong>
-          <span className={`badge ${stockStatus.className}`}>
-            {stockStatus.text}
-          </span>
+          {stockStatus && (
+            <span className={`badge ${stockStatus.className}`}>
+              {stockStatus.text}
+            </span>
+          )}
         </div>
       </div>
     </article>
