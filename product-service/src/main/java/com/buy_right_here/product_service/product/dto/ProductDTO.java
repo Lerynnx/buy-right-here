@@ -1,5 +1,6 @@
 package com.buy_right_here.product_service.product.dto;
 
+import com.buy_right_here.product_service.product.StockLabel;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.List;
@@ -14,7 +15,7 @@ public record ProductDTO (
     double price,
     double tax, //IVA percentage (e.g., 0.21 for 21% tax)
     Integer stock,
-    String stockLabel,
+    StockLabel stockLabel,
     Instant uploadingDate,
     List<String> imageUrls,
     String brand,

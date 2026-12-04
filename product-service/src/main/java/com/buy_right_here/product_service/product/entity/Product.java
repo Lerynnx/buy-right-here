@@ -7,7 +7,11 @@ import java.util.Map;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import com.buy_right_here.product_service.product.StockLabel;
+
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -28,7 +32,8 @@ public class Product {
     private String description;
     private double price;
     private double tax; //IVA percentage (e.g., 0.21 for 21% tax)
-    private String stockLabel;
+    @Enumerated(EnumType.STRING)
+    private StockLabel stockLabel;
     private Instant uploadingDate;
     @JdbcTypeCode(SqlTypes.JSON)
     private List<String> imageUrls;

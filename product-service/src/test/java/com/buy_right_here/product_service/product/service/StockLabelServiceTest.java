@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.buy_right_here.product_service.product.entity.Product;
+import com.buy_right_here.product_service.product.StockLabel;
 import com.buy_right_here.product_service.product.repository.ProductRepository;
 
 class StockLabelServiceTest {
@@ -26,10 +27,10 @@ class StockLabelServiceTest {
     @Test
     void persistsLabelReceivedFromInventoryUpdate() {
         Product product = new Product();
-        product.setStockLabel("IN_STOCK");
+        product.setStockLabel(StockLabel.IN_STOCK);
         when(productRepository.findById(1L)).thenReturn(Optional.of(product));
 
-        stockLabelService.updateLabel(1L, "LOW_STOCK");
+        stockLabelService.updateLabel(1L, StockLabel.LOW_STOCK);
 
         verify(productRepository).save(product);
     }
