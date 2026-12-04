@@ -1,19 +1,6 @@
-import heroDark from '../assets/heroDark.webp'
-import heroLight from '../assets/heroLight.webp'
-import type { Theme } from '../theme'
-
-type HeroBannerProps = {
-  theme: Theme
-}
-
-function HeroBanner({ theme }: HeroBannerProps) {
+function HeroBanner() {
   return (
-    <section className="hero relative isolate mx-auto my-5 min-h-[calc(100vh-6.5rem)] w-full max-w-7xl overflow-hidden rounded-box bg-neutral text-neutral-content sm:my-7">
-      <img
-        className="absolute inset-0 -z-20 size-full object-cover object-center"
-        src={theme === 'dark' ? heroDark : heroLight}
-        alt=""
-      />
+    <section className="hero relative isolate mx-auto my-5 min-h-[calc(100vh-6.5rem)] w-full max-w-7xl overflow-hidden rounded-box bg-transparent text-neutral-content sm:my-7">
       <div className="hero-overlay bg-gradient-to-r from-neutral/95 via-neutral/55 to-transparent" />
       <div className="hero-content w-full justify-start px-7 py-10 text-left sm:px-16">
         <div className="max-w-xl">
