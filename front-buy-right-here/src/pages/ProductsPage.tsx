@@ -62,9 +62,12 @@ function ProductsPage() {
       })
   }, [loadProducts])
 
-  useEffect(() => {
-    if (page > 1) void loadProducts(page)
-  }, [page, loadProducts])
+  const changePage = (requestedPage: number) => {
+    if (requestedPage === page) return
+    setPage(requestedPage)
+    void loadProducts(requestedPage)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const login = () => void keycloak.login({ redirectUri: window.location.href })
   const logout = () => void keycloak.logout({ redirectUri: window.location.origin })
@@ -103,8 +106,8 @@ function ProductsPage() {
           <Pagination
             page={page}
             totalPages={totalPages}
-            onPrevious={() => setPage((current) => Math.max(1, current - 1))}
-            onNext={() => setPage((current) => Math.min(totalPages, current + 1))}
+            onPrevious={() => changePage(Math.max(1, page - 1))}
+            onNext={() => changePage(Math.min(totalPages, page + 1))}
           />
         )}
       </section>
