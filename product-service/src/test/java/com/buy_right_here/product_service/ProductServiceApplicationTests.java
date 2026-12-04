@@ -18,6 +18,7 @@ import com.buy_right_here.product_service.product.dto.ProductDTO;
 import com.buy_right_here.product_service.product.mapper.ProductMapper;
 import com.buy_right_here.product_service.product.service.ImportExportProductService;
 import com.buy_right_here.product_service.product.service.ProductService;
+import com.buy_right_here.product_service.product.StockLabel;
 
 class ProductServiceApplicationTests {
 
@@ -34,7 +35,7 @@ class ProductServiceApplicationTests {
 		ProductMapper productMapper = mock(ProductMapper.class);
 		ProductDTO product = new ProductDTO(
 				1L, 2L, "Keyboard", "Mechanical keyboard", 99.99, 0.21, 12,
-				"IN_STOCK", null, List.of(), "Example", java.util.Map.of(), 4.5, 10, true);
+				StockLabel.IN_STOCK, null, List.of(), "Example", java.util.Map.of(), 4.5, 10, true);
 
 		when(productService.getProducts(0, 10)).thenReturn(List.of(product));
 		when(productService.getTotalCount()).thenReturn(1);
