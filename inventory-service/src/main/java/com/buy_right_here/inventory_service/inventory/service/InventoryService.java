@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.buy_right_here.inventory_service.config.ApplicationConstants;
+import com.buy_right_here.inventory_service.inventory.StockLabel;
 import com.buy_right_here.inventory_service.inventory.dto.InventoryDTO;
 import com.buy_right_here.inventory_service.inventory.entity.Inventory;
 import com.buy_right_here.inventory_service.mapper.InventoryMapper;
@@ -71,7 +72,7 @@ public class InventoryService {
     public Mono<InventoryDTO> update(long productId, InventoryDTO dto) {
         return inventoryRepository.findByProductIdAndActiveTrue(productId)
                 .flatMap(current -> {
-                    String oldLabel = stockLabel(current.getStock());
+                    StockLabel oldLabel = stockLabel(current.getStock());
                     current.setStock(dto.stock());
                     current.setActive(true);
                     return inventoryRepository.save(current)
@@ -93,7 +94,7 @@ public class InventoryService {
         return Flux.fromIterable(dtos)
                 .concatMap(dto -> inventoryRepository.findByProductId(dto.productId())
                         .flatMap(current -> {
-                            String oldLabel = current.isActive() ? stockLabel(current.getStock()) : null;
+                            StockLabel oldLabel = current.isActive() ? stockLabel(current.getStock()) : null;
                             current.setStock(dto.stock());
                             current.setActive(true);
                             return inventoryRepository.save(current)
@@ -121,8 +122,8 @@ public class InventoryService {
                 });
     }
 
-    private void publishLabelIfChanged(String oldLabel, Inventory inventory) {
-        String newLabel = stockLabel(inventory.getStock());
+    private void publishLabelIfChanged(StockLabel oldLabel, Inventory inventory) {
+        StockLabel newLabel = stockLabel(inventory.getStock());
         if (!newLabel.equals(oldLabel)) {
             LOGGER.debug("Stock label for product {} changed from {} to {}",
                     inventory.getProductId(), oldLabel, newLabel);
@@ -130,16 +131,16 @@ public class InventoryService {
         }
     }
 
-    private String stockLabel(int stock) {
+    private StockLabel stockLabel(int stock) {
         if (stock <= 0) {
-            return "Sold Out";
+            return StockLabel.SOLD_OUT;
         }
         if (stock <= ApplicationConstants.LAST_UNITS_THRESHOLD) {
-            return "Last Units";
+            return StockLabel.LAST_UNITS;
         }
         if (stock <= ApplicationConstants.LOW_STOCK_THRESHOLD) {
-            return "Low Stock";
+            return StockLabel.LOW_STOCK;
         }
-        return "Stock";
+        return StockLabel.IN_STOCK;
     }
 }

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.buy_right_here.inventory_service.inventory.StockLabel;
 import com.buy_right_here.inventory_service.inventory.dto.InventoryDTO;
 import com.buy_right_here.inventory_service.inventory.entity.Inventory;
 import com.buy_right_here.inventory_service.mapper.InventoryMapper;
@@ -72,7 +73,21 @@ class InventoryServiceTest {
         assertEquals(expected, result);
         assertNull(entity.getId());
         assertTrue(entity.isActive());
-        verify(labelPublisher).publish(7L, "Last Units");
+        verify(labelPublisher).publish(7L, StockLabel.LAST_UNITS);
+    }
+
+    @Test
+    void createPublishesSoldOutTagWhenStockIsZero() {
+        InventoryDTO input = dto(0, 7, 0, true);
+        Inventory entity = inventory(null, 0, false);
+        Inventory saved = inventory(10L, 0, true);
+        when(inventoryMapper.toEntity(input)).thenReturn(entity);
+        when(inventoryRepository.save(entity)).thenReturn(Mono.just(saved));
+        when(inventoryMapper.toDto(saved)).thenReturn(dto(10, 7, 0, true));
+
+        inventoryService.create(input).block();
+
+        verify(labelPublisher).publish(7L, StockLabel.SOLD_OUT);
     }
 
     @Test
@@ -95,7 +110,7 @@ class InventoryServiceTest {
 
         assertEquals(expected, inventoryService.update(7L, input).block());
 
-        verify(labelPublisher).publish(7L, "Last Units");
+        verify(labelPublisher).publish(7L, StockLabel.LAST_UNITS);
         assertEquals(20, current.getStock());
     }
 
@@ -110,8 +125,23 @@ class InventoryServiceTest {
 
         assertEquals(expected, inventoryService.update(7L, input).block());
 
-        verify(labelPublisher).publish(7L, "Low Stock");
+        verify(labelPublisher).publish(7L, StockLabel.LOW_STOCK);
         assertEquals(100, current.getStock());
+    }
+
+    @Test
+    void updatePublishesInStockTagAboveLowStockThreshold() {
+        Inventory current = inventory(10L, 100, true);
+        InventoryDTO input = dto(0, 7, 101, true);
+        InventoryDTO expected = dto(10, 7, 101, true);
+        when(inventoryRepository.findByProductIdAndActiveTrue(7L)).thenReturn(Mono.just(current));
+        when(inventoryRepository.save(current)).thenReturn(Mono.just(current));
+        when(inventoryMapper.toDto(current)).thenReturn(expected);
+
+        assertEquals(expected, inventoryService.update(7L, input).block());
+
+        verify(labelPublisher).publish(7L, StockLabel.IN_STOCK);
+        assertEquals(101, current.getStock());
     }
 
     @Test

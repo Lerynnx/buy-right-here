@@ -13,6 +13,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.buy_right_here.inventory_service.config.ApplicationConstants;
+import com.buy_right_here.inventory_service.inventory.StockLabel;
 
 @Component
 public class InventoryLabelPublisher {
@@ -35,7 +36,7 @@ public class InventoryLabelPublisher {
         this.meterRegistry = meterRegistry;
     }
 
-    public CompletableFuture<Void> publish(long productId, String stockLabel) {
+    public CompletableFuture<Void> publish(long productId, StockLabel stockLabel) {
         String traceId = MDC.get(ApplicationConstants.TRACE_ID_MDC_KEY);
         LabelUpdatedEvent event = new LabelUpdatedEvent(productId, stockLabel, traceId);
         final String payload;
