@@ -1,6 +1,5 @@
 import type { Theme } from '../theme'
-import logoDark from '../assets/logoDark.webp'
-import logoLight from '../assets/logoLight.webp'
+import logo from '../assets/logo.webp'
 
 type SiteHeaderProps = {
   authenticated: boolean
@@ -22,7 +21,7 @@ function SiteHeader({
   return (
     <header className="mx-auto flex w-full max-w-7xl items-center justify-between border-b border-base-300 py-3">
       <a className="flex items-center" href="/" aria-label="Buy Right Here home">
-        <img className="h-14 w-20 object-contain mix-blend-multiply dark:mix-blend-screen" src={theme === 'dark' ? logoDark : logoLight} alt="Buy Right Here" />
+        <img className="h-14 w-20 object-contain" src={logo} alt="Buy Right Here" />
       </a>
       <div className="flex items-center gap-5">
         <nav className="hidden items-center gap-6 text-sm font-bold sm:flex" aria-label="Main navigation">

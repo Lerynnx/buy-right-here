@@ -2,3 +2,27 @@
 @plugin "daisyui" {
   themes: light --default, dark --prefersdark, luxury;
 }
+
+@plugin "daisyui/theme" {
+  name: "light";
+  --color-primary: #8a671f;
+  --color-primary-content: #fffaf0;
+  --color-secondary: #9a7427;
+  --color-secondary-content: #fffaf0;
+  --color-accent: #b98e3e;
+  --color-accent-content: #241b0e;
+  --color-info: #9a7427;
+  --color-info-content: #fffaf0;
+}
+
+@plugin "daisyui/theme" {
+  name: "dark";
+  --color-primary: #d6b25e;
+  --color-primary-content: #21190b;
+  --color-secondary: #c49a46;
+  --color-secondary-content: #21190b;
+  --color-accent: #e0c47e;
+  --color-accent-content: #21190b;
+  --color-info: #d6b25e;
+  --color-info-content: #21190b;
+}
