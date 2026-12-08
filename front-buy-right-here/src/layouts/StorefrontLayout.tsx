@@ -7,7 +7,7 @@ type StorefrontLayoutProps = {
   backgroundImage?: string
 }
 
-function StorefrontLayout({ children, showFooter = true, backgroundImage }: StorefrontLayoutProps) {
+function StorefrontLayout({ children, showFooter = true, backgroundImage }: Readonly<StorefrontLayoutProps>) {
   return (
     <main
       className={`min-h-screen px-4 pb-16 sm:px-8 ${
