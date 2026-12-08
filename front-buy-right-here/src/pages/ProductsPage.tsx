@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Keycloak from 'keycloak-js'
+import backgroundDark from '../assets/backgroundDark.webp'
+import backgroundLight from '../assets/backgroundLight.webp'
 import Pagination from '../components/Pagination'
 import ProductCard, { ProductCardSkeleton, type Product } from '../components/ProductCard'
 import SiteHeader from '../components/SiteHeader'
@@ -73,9 +75,10 @@ function ProductsPage() {
   const logout = () => void keycloak.logout({ redirectUri: window.location.origin })
   const username = keycloak.tokenParsed?.preferred_username ?? keycloak.tokenParsed?.name ?? keycloak.tokenParsed?.email
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
+  const background = theme === 'dark' ? backgroundDark : backgroundLight
 
   return (
-    <StorefrontLayout>
+    <StorefrontLayout backgroundImage={background}>
       <SiteHeader
         authenticated={authenticated}
         username={username}

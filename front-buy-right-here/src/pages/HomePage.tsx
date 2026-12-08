@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import Keycloak from 'keycloak-js'
+import backgroundDark from '../assets/backgroundDark.webp'
+import backgroundLight from '../assets/backgroundLight.webp'
 import heroDark from '../assets/heroDark.webp'
 import heroLight from '../assets/heroLight.webp'
 import HeroBanner from '../components/HeroBanner'
@@ -45,9 +47,10 @@ function HomePage() {
     void keycloak.logout({ redirectUri: window.location.origin })
   }
   const heroBackground = theme === 'dark' ? heroDark : heroLight
+  const background = theme === 'dark' ? backgroundDark : backgroundLight
 
   return (
-    <StorefrontLayout showFooter={false} backgroundImage={heroBackground}>
+    <StorefrontLayout showFooter={false} backgroundImage={background}>
       <SiteHeader
         authenticated={authenticated}
         username={username}
@@ -56,7 +59,7 @@ function HomePage() {
         theme={theme}
         onThemeChange={setTheme}
       />
-      <HeroBanner />
+      <HeroBanner backgroundImage={heroBackground} />
     </StorefrontLayout>
   )
 }
