@@ -1,7 +1,7 @@
 {
-  "id": "buy-right-now",
-  "realm": "buy-right-now",
-  "displayName": "Buy Right Now",
+  "id": "buy-right-here",
+  "realm": "buy-right-here",
+  "displayName": "Buy Right Here",
   "enabled": true,
   "registrationAllowed": true,
   "resetPasswordAllowed": true,
@@ -60,13 +60,19 @@
         "name": "MANAGER"
       },
       {
-        "name": "CLIENT"
-      },
-      {
-        "name": "ANONYMOUS"
+        "name": "CUSTOMER"
       },
       {
         "name": "INVENTORY_WRITE"
+      },
+      {
+        "name": "default-roles-buy-right-here",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "CUSTOMER"
+          ]
+        }
       }
     ]
   },
