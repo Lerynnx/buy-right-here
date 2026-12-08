@@ -51,7 +51,7 @@ function getStockStatus(stockLabel?: StockLabel | null) {
   }
 }
 
-function ProductCard({ product }: ProductCardProps) {
+function ProductCard({ product }: Readonly<ProductCardProps>) {
   const stockStatus = getStockStatus(product.stockLabel)
   const imageUrl = product.imageUrls?.[0]
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)

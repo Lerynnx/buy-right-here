@@ -17,7 +17,7 @@ function SiteHeader({
   onLogout,
   theme,
   onThemeChange,
-}: SiteHeaderProps) {
+}: Readonly<SiteHeaderProps>) {
   return (
     <header className="mx-auto flex w-full max-w-7xl items-center justify-between border-b border-base-300 py-3">
       <a className="flex items-center" href="/" aria-label="Buy Right Here home">

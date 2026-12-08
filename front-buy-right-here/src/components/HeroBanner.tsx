@@ -2,7 +2,7 @@ type HeroBannerProps = {
   backgroundImage: string
 }
 
-function HeroBanner({ backgroundImage }: HeroBannerProps) {
+function HeroBanner({ backgroundImage }: Readonly<HeroBannerProps>) {
   return (
     <section
       className="hero relative isolate mx-auto my-5 min-h-[calc(100vh-6.5rem)] w-full max-w-7xl overflow-hidden rounded-box bg-cover bg-center text-neutral-content sm:my-7"
