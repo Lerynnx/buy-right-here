@@ -31,8 +31,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://localhost:8081/realms/buy-right-now}
-          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8081/realms/buy-right-now/protocol/openid-connect/certs}
+          issuer-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI:http://localhost:8081/realms/buy-right-here}
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8081/realms/buy-right-here/protocol/openid-connect/certs}
       client:
         registration:
           inventory-service:
@@ -42,7 +42,7 @@ spring:
             authorization-grant-type: client_credentials
         provider:
           keycloak:
-            token-uri: ${KEYCLOAK_TOKEN_URI:http://localhost:8081/realms/buy-right-now/protocol/openid-connect/token}
+            token-uri: ${KEYCLOAK_TOKEN_URI:http://localhost:8081/realms/buy-right-here/protocol/openid-connect/token}
 
   # --- Apache Pulsar: publishing of events (ProductCreated, ProductUpdated...) ---
   pulsar:
