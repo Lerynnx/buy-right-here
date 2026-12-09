@@ -1,6 +1,6 @@
 function SiteFooter() {
   return (
-    <footer className="footer footer-center mx-auto mt-16 max-w-7xl rounded bg-base-200 p-10 text-base-content">
+    <footer className="footer footer-center mx-auto mt-16 max-w-7xl rounded bg-base-200/20 backdrop-blur-md border border-white/20 p-10 text-base-content">
       <nav className="grid grid-flow-col gap-4">
         <a className="link link-hover" href="https://github.com/Lerynnx">About Lerynnx</a>
         <a className="link link-hover" href="mailto:contact@buyrighthere.example">Contact</a>
