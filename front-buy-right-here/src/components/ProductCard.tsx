@@ -42,8 +42,9 @@ function getStockStatus(stockLabel?: StockLabel | null) {
     case StockLabel.SOLD_OUT:
       return { text: 'Sold out', className: 'badge-error' }
     case StockLabel.LAST_UNITS:
+      return { text: 'Last units', className: 'badge-warning' }
     case StockLabel.LOW_STOCK:
-      return { text: 'Low stock', className: 'badge-warning' }
+      return { text: 'Low stock', className: 'badge-info' }
     case StockLabel.IN_STOCK:
       return { text: 'Stock', className: 'badge-success' }
     default:
@@ -76,7 +77,7 @@ function ProductCard({ product }: Readonly<ProductCardProps>) {
         <div className="card-actions mt-2 items-center justify-between">
           <strong className="text-lg text-base-content">{product.price.toFixed(2)} €</strong>
           {stockStatus && (
-            <span className={`badge ${stockStatus.className}`}>
+            <span className={`font-bold badge ${stockStatus.className}`}>
               {stockStatus.text}
             </span>
           )}
