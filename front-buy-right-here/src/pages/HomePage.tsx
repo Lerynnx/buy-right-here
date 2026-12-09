@@ -11,7 +11,7 @@ import { getInitialTheme, saveTheme, type Theme } from '../theme'
 
 const keycloak = new Keycloak({
   url: import.meta.env.VITE_KEYCLOAK_URL ?? 'http://localhost:8081',
-  realm: import.meta.env.VITE_KEYCLOAK_REALM ?? 'buy-right-now',
+  realm: import.meta.env.VITE_KEYCLOAK_REALM ?? 'buy-right-here',
   clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID ?? 'frontend',
 })
 
