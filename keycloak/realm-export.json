@@ -48,6 +48,18 @@
       { "name": "CUSTOMER" },
       { "name": "INVENTORY_WRITE" },
       {
+        "name": "offline_access",
+        "description": "${role_offline-access}",
+        "composite": false,
+        "clientRole": false
+      },
+      {
+        "name": "uma_authorization",
+        "description": "${role_uma_authorization}",
+        "composite": false,
+        "clientRole": false
+      },
+      {
         "name": "default-roles-buy-right-here",
         "description": "${role_default-roles}",
         "composite": true,
@@ -56,13 +68,7 @@
             "CUSTOMER",
             "offline_access",
             "uma_authorization"
-          ],
-          "client": {
-            "account": [
-              "view-profile",
-              "manage-account"
-            ]
-          }
+          ]
         },
         "clientRole": false
       }
