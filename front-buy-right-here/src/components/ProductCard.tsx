@@ -40,11 +40,11 @@ export function ProductCardSkeleton() {
 function getStockStatus(stockLabel?: StockLabel | null) {
   switch (stockLabel) {
     case StockLabel.SOLD_OUT:
-      return { text: 'Sold out', className: 'badge-error' }
+      return { text: 'Sold out', className: 'badge-neutral' }
     case StockLabel.LAST_UNITS:
-      return { text: 'Last units', className: 'badge-warning' }
+      return { text: 'Last units', className: 'badge-error' }
     case StockLabel.LOW_STOCK:
-      return { text: 'Low stock', className: 'badge-info' }
+      return { text: 'Low stock', className: 'badge-warning' }
     case StockLabel.IN_STOCK:
       return { text: 'Stock', className: 'badge-success' }
     default:
@@ -59,7 +59,7 @@ function ProductCard({ product }: Readonly<ProductCardProps>) {
   const imageSource = imageUrl && failedImageUrl !== imageUrl ? imageUrl : productPlaceholder
 
   return (
-    <article className="card w-full bg-base-100 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+    <article className="card w-full bg-base-100/20 backdrop-blur-md border border-white/20 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
       <figure className="aspect-[1.2] bg-base-200">
         <img
           className="size-full object-cover"
