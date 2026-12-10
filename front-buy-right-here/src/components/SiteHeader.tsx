@@ -19,15 +19,70 @@ function SiteHeader({
   onThemeChange,
 }: Readonly<SiteHeaderProps>) {
   return (
-    <header className="mx-auto flex w-full max-w-7xl items-center justify-between border-b border-base-300 py-3">
+    <header className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center border-b border-base-300 py-3">
       <a className="flex items-center" href="/" aria-label="Buy Right Here home">
         <img className="h-14 w-20 object-contain" src={logo} alt="Buy Right Here" />
       </a>
-      <div className="flex items-center gap-5">
-        <nav className="hidden items-center gap-6 text-sm font-bold sm:flex" aria-label="Main navigation">
-          <a className="text-base-content/70 transition-colors hover:text-primary" href="/">Home</a>
-          <a className="text-base-content/70 transition-colors hover:text-primary" href="/products">Products</a>
-        </nav>
+      <nav className="hidden items-center gap-6 justify-self-center text-sm font-bold md:flex" aria-label="Main navigation">
+        <a className="text-base-content/70 transition-colors hover:text-primary" href="/">Home</a>
+        <a className="text-base-content/70 transition-colors hover:text-primary" href="/products">Products</a>
+      </nav>
+      <div className="flex items-center justify-self-end gap-1 md:gap-3">
+        <details className="dropdown dropdown-end">
+          <summary className="btn btn-circle btn-ghost list-none" aria-label="Open shopping cart">
+            <svg
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"
+              />
+            </svg>
+          </summary>
+          <div className="card card-sm dropdown-content z-10 mt-3 w-52 bg-base-100 shadow">
+            <div className="card-body">
+              <span className="text-lg font-bold">Shopping cart</span>
+              <span className="text-base-content/70">Your cart is empty.</span>
+              <div className="card-actions">
+                <a className="btn btn-primary btn-block" href="/products">Browse products</a>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details className="dropdown dropdown-end md:hidden">
+          <summary className="btn btn-square btn-ghost list-none" aria-label="Open navigation menu">
+            <svg
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              className="inline-block h-5 w-5 stroke-current"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          </summary>
+          <nav
+            className="dropdown-content z-10 mt-3"
+            aria-label="Mobile navigation"
+          >
+            <ul className="menu w-52 rounded-box bg-base-100 p-2 shadow">
+              <li><a className="text-base-content/70 transition-colors hover:text-primary" href="/">Home</a></li>
+              <li><a className="text-base-content/70 transition-colors hover:text-primary" href="/products">Products</a></li>
+            </ul>
+          </nav>
+        </details>
         <label className="swap swap-rotate" title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}>
           <input
             type="checkbox"
@@ -63,7 +118,7 @@ function SiteHeader({
                   />
                 </div>
               </div>
-              <span className="hidden sm:inline">{username}</span>
+              <span className="hidden md:inline">{username}</span>
             </div>
             <button className="btn btn-outline btn-sm" onClick={onLogout}>Log out</button>
           </>
