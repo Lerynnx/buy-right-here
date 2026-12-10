@@ -6,6 +6,12 @@
   "registrationAllowed": true,
   "resetPasswordAllowed": true,
   "rememberMe": true,
+  "defaultRole": {
+    "name": "default-roles-buy-right-here",
+    "description": "${role_default-roles}",
+    "composite": true,
+    "clientRole": false
+  },
   "clients": [
     {
       "clientId": "frontend",
@@ -37,26 +43,28 @@
   ],
   "roles": {
     "realm": [
-      {
-        "name": "ADMIN"
-      },
-      {
-        "name": "MANAGER"
-      },
-      {
-        "name": "CUSTOMER"
-      },
-      {
-        "name": "INVENTORY_WRITE"
-      },
+      { "name": "ADMIN" },
+      { "name": "MANAGER" },
+      { "name": "CUSTOMER" },
+      { "name": "INVENTORY_WRITE" },
       {
         "name": "default-roles-buy-right-here",
+        "description": "${role_default-roles}",
         "composite": true,
         "composites": {
           "realm": [
-            "CUSTOMER"
-          ]
-        }
+            "CUSTOMER",
+            "offline_access",
+            "uma_authorization"
+          ],
+          "client": {
+            "account": [
+              "view-profile",
+              "manage-account"
+            ]
+          }
+        },
+        "clientRole": false
       }
     ]
   },
