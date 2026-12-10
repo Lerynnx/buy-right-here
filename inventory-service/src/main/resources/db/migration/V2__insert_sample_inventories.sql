@@ -28,4 +28,5 @@ INSERT INTO inventories (product_id, stock, is_active) VALUES
     (27, 16, true),
     (28, 11, true),
     (29, 9, true),
-    (30, 134, true);
+    (30, 134, false),
+    (31, 0, true);
