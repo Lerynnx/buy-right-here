@@ -4,6 +4,8 @@ import { StockLabel } from '../types/StockLabel'
 
 export type Product = {
   id: number
+  categoryId: number
+  brandId: number | null
   name: string
   description: string
   price: number
@@ -16,6 +18,8 @@ export type Product = {
 
 type ProductCardProps = {
   product: Product
+  categoryName?: string
+  brandName?: string
 }
 
 export function ProductCardSkeleton() {
@@ -52,7 +56,7 @@ function getStockStatus(stockLabel?: StockLabel | null) {
   }
 }
 
-function ProductCard({ product }: Readonly<ProductCardProps>) {
+function ProductCard({ product, categoryName, brandName }: Readonly<ProductCardProps>) {
   const stockStatus = getStockStatus(product.stockLabel)
   const imageUrl = product.imageUrls?.[0]
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
@@ -71,8 +75,11 @@ function ProductCard({ product }: Readonly<ProductCardProps>) {
       <div className="card-body">
         <h2 className="card-title">
           {product.name}
-          {product.brand && <div className="badge badge-outline">{product.brand}</div>}
         </h2>
+        <div className="flex flex-wrap gap-2">
+          {categoryName && <span className="badge badge-outline">{categoryName}</span>}
+          {brandName && <span className="badge badge-outline">{brandName}</span>}
+        </div>
         <p className="min-h-11 text-sm text-base-content/60">{product.description}</p>
         <div className="card-actions mt-2 items-center justify-between">
           <strong className="text-lg text-base-content">{product.price.toFixed(2)} €</strong>
