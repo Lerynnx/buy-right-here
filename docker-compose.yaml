@@ -7,6 +7,8 @@ volumes:
   redis-data:
   prometheus-data:
   grafana-data:
+  pulsar-data:
+  pulsar-conf:
 
 services:
 
@@ -101,10 +103,14 @@ services:
     ports:
       - "6650:6650"
       - "8086:8080"
+    volumes:
+      - pulsar-data:/pulsar/data
+      - pulsar-conf:/pulsar/conf
+    stop_grace_period: 60s
     networks:
       - ecommerce-net
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/admin/v2/brokers/health | grep -q ok"]
+    test: ["CMD-SHELL", "bin/pulsar-admin brokers healthcheck | grep -q ok"]
       interval: 10s
       timeout: 5s
       retries: 30
