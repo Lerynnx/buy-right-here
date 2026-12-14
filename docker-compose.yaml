@@ -110,7 +110,7 @@ services:
     networks:
       - ecommerce-net
     healthcheck:
-    test: ["CMD-SHELL", "bin/pulsar-admin brokers healthcheck | grep -q ok"]
+      test: ["CMD-SHELL", "bin/pulsar-admin brokers healthcheck | grep -q ok"]
       interval: 10s
       timeout: 5s
       retries: 30
