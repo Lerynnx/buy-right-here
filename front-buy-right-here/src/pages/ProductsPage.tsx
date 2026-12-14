@@ -9,16 +9,16 @@ import StorefrontLayout from '../layouts/StorefrontLayout'
 import { getInitialTheme, saveTheme, type Theme } from '../theme'
 
 type CatalogFilters = {
-  category: string
-  brand: string
+  categoryId: string
+  brandId: string
   minPrice: string
   maxPrice: string
   keywordsString: string
 }
 
 const emptyFilters: CatalogFilters = {
-  category: '',
-  brand: '',
+  categoryId: '',
+  brandId: '',
   minPrice: '',
   maxPrice: '',
   keywordsString: '',
@@ -32,9 +32,17 @@ const keycloak = new Keycloak({
 const apiUrl = import.meta.env.VITE_API_URL ?? '/api'
 const pageSize = 12
 
+type CatalogOption = {
+  id: number
+  name: string
+  active: boolean
+}
+
 function ProductsPage() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [products, setProducts] = useState<Product[]>([])
+  const [categories, setCategories] = useState<CatalogOption[]>([])
+  const [brands, setBrands] = useState<CatalogOption[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [authenticated, setAuthenticated] = useState(false)
@@ -78,17 +86,44 @@ function ProductsPage() {
     }
   }, [])
 
+  const loadCatalogOptions = useCallback(async () => {
+    const [categoriesResponse, brandsResponse] = await Promise.all([
+      fetch(`${apiUrl}/products/categories`, {
+        headers: keycloak.token ? { Authorization: `Bearer ${keycloak.token}` } : undefined,
+      }),
+      fetch(`${apiUrl}/products/brands`, {
+        headers: keycloak.token ? { Authorization: `Bearer ${keycloak.token}` } : undefined,
+      }),
+    ])
+    if (!categoriesResponse.ok || !brandsResponse.ok) {
+      throw new Error('Categories and brands could not be loaded')
+    }
+    const [loadedCategories, loadedBrands] = await Promise.all([
+      categoriesResponse.json() as Promise<CatalogOption[]>,
+      brandsResponse.json() as Promise<CatalogOption[]>,
+    ])
+    setCategories(loadedCategories)
+    setBrands(loadedBrands)
+  }, [])
+
   useEffect(() => {
     void keycloak.init({ onLoad: 'check-sso', pkceMethod: 'S256', checkLoginIframe: false })
-      .then((isAuthenticated) => {
+      .then(async (isAuthenticated) => {
         setAuthenticated(isAuthenticated)
+        try {
+          await loadCatalogOptions()
+        } catch (requestError) {
+          setError(requestError instanceof Error ? requestError.message : 'Unknown error')
+          setLoading(false)
+          return
+        }
         void loadProducts(1, emptyFilters)
       })
       .catch(() => {
         setError('The Keycloak session could not be initialized')
         setLoading(false)
       })
-  }, [loadProducts])
+  }, [loadCatalogOptions, loadProducts])
 
   const changePage = (requestedPage: number) => {
     if (requestedPage === page) return
@@ -116,6 +151,8 @@ function ProductsPage() {
   const username = keycloak.tokenParsed?.preferred_username ?? keycloak.tokenParsed?.name ?? keycloak.tokenParsed?.email
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
   const background = theme === 'dark' ? backgroundDark : backgroundLight
+  const categoryNames = new Map(categories.map((category) => [category.id, category.name]))
+  const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]))
 
   return (
     <StorefrontLayout backgroundImage={background}>
@@ -135,23 +172,30 @@ function ProductsPage() {
         </div>
         <form className="mb-8 grid grid-cols-1 gap-4 rounded-box border border-base-content/10 bg-base-100/30 p-5 backdrop-blur-md sm:grid-cols-2 lg:grid-cols-6" onSubmit={applyFilters}>
           <label className="form-control">
-            <span className="label-text mb-2">Category ID</span>
-            <input
-              className="input input-bordered w-full"
-              type="number"
-              min="0"
-              value={draftFilters.category}
-              onChange={(event) => setDraftFilters({ ...draftFilters, category: event.target.value })}
-            />
+            <span className="label-text mb-2">Category</span>
+            <select
+              className="select select-bordered w-full"
+              value={draftFilters.categoryId}
+              onChange={(event) => setDraftFilters({ ...draftFilters, categoryId: event.target.value })}
+            >
+              <option value="">All categories</option>
+              {categories.filter((category) => category.active).map((category) => (
+                <option key={category.id} value={category.id}>{category.name}</option>
+              ))}
+            </select>
           </label>
           <label className="form-control">
             <span className="label-text mb-2">Brand</span>
-            <input
-              className="input input-bordered w-full"
-              type="search"
-              value={draftFilters.brand}
-              onChange={(event) => setDraftFilters({ ...draftFilters, brand: event.target.value })}
-            />
+            <select
+              className="select select-bordered w-full"
+              value={draftFilters.brandId}
+              onChange={(event) => setDraftFilters({ ...draftFilters, brandId: event.target.value })}
+            >
+              <option value="">All brands</option>
+              {brands.filter((brand) => brand.active).map((brand) => (
+                <option key={brand.id} value={brand.id}>{brand.name}</option>
+              ))}
+            </select>
           </label>
           <label className="form-control">
             <span className="label-text mb-2">Min. price</span>
@@ -198,7 +242,14 @@ function ProductsPage() {
         {!loading && !error && products.length === 0 && <p className="py-10 text-center text-base-content/60">No products are available right now.</p>}
         {!loading && !error && products.length > 0 && (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => <ProductCard key={product.id} product={product} />)}
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                categoryName={categoryNames.get(product.categoryId)}
+                brandName={product.brandId === null ? undefined : brandNames.get(product.brandId)}
+              />
+            ))}
           </div>
         )}
         {!loading && !error && totalPages > 1 && (
