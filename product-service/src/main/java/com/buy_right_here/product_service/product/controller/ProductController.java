@@ -66,8 +66,8 @@ public class ProductController {
     public ResponseEntity<List<ProductDTO>> getProductsForCatalog(
             @RequestParam(defaultValue = ApplicationConstants.DEFAULT_OFFSET) int offset,
             @RequestParam(defaultValue = ApplicationConstants.DEFAULT_LIMIT) int limit,
-            @RequestParam(required = false) Long category,
-            @RequestParam(required = false) String brand,
+            @RequestParam(name = "categoryId", required = false) Long category,
+            @RequestParam(name = "brandId", required = false) Long brand,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false) String keywordsString) {

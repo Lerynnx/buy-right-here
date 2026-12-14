@@ -19,7 +19,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>  {
             @Param("offset") int offset,
             @Param("limit") int limit,
             @Param("category") Long category,
-            @Param("brand") String brand,
+            @Param("brand") Long brand,
             @Param("minPrice") Double minPrice,
             @Param("maxPrice") Double maxPrice,
             @Param("keywordsString") String keywordsString);
@@ -27,7 +27,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>  {
     @Query(value = ApplicationConstants.PRODUCT_CATALOG_COUNT_QUERY, nativeQuery = true)
     int getTotalCountForCatalog(
             @Param("category") Long category,
-            @Param("brand") String brand,
+            @Param("brand") Long brand,
             @Param("minPrice") Double minPrice,
             @Param("maxPrice") Double maxPrice,
             @Param("keywordsString") String keywordsString);

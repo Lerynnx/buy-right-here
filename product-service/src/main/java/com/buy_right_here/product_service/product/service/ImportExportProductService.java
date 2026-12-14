@@ -203,14 +203,14 @@ public class ImportExportProductService {
         Product product = new Product(
                 parseLong(columns.get(0)),
                 Long.parseLong(columns.get(1)),
-                nullable(columns.get(2)),
+                nullableLong(columns.get(2)),
                 nullable(columns.get(3)),
-                Double.parseDouble(columns.get(4)),
+                nullable(columns.get(4)),
                 Double.parseDouble(columns.get(5)),
+                Double.parseDouble(columns.get(6)),
                 null,
-                parseInstant(columns.get(6)),
-                parseJson(columns.get(7), new TypeReference<List<String>>() {}),
-                nullable(columns.get(8)),
+                parseInstant(columns.get(7)),
+                parseJson(columns.get(8), new TypeReference<List<String>>() {}),
                 parseJson(columns.get(9), new TypeReference<java.util.Map<String, String>>() {}),
                 Double.parseDouble(columns.get(10)),
                 Integer.parseInt(columns.get(11)),
@@ -263,6 +263,10 @@ public class ImportExportProductService {
 
     private long parseLong(String value) {
         return value.isBlank() ? 0 : Long.parseLong(value);
+    }
+
+    private Long nullableLong(String value) {
+        return value.isBlank() ? null : Long.parseLong(value);
     }
 
     private String nullable(String value) {
@@ -384,9 +388,10 @@ public class ImportExportProductService {
 
     private String toCsvRow(Product product, int stock) throws JsonProcessingException {
         return String.join(",",
-                csv(product.getId()), csv(product.getCategoryId()), csv(product.getName()),
+                csv(product.getId()), csv(product.getCategoryId()), csv(product.getBrandId()),
+                csv(product.getName()),
                 csv(product.getDescription()), csv(product.getPrice()), csv(product.getTax()),
-                csv(product.getUploadingDate()), csvJson(product.getImageUrls()), csv(product.getBrand()),
+                csv(product.getUploadingDate()), csvJson(product.getImageUrls()),
                 csvJson(product.getAttributes()), csv(product.getRating()), csv(product.getTotalReviews()),
                 csv(product.isActive()), csv(stock));
     }

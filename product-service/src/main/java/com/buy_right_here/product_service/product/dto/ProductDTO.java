@@ -10,6 +10,7 @@ import java.util.Map;
 public record ProductDTO (
     long id,
     long categoryId,
+    Long brandId,
     String name,
     String description,
     double price,
@@ -18,7 +19,6 @@ public record ProductDTO (
     StockLabel stockLabel,
     Instant uploadingDate,
     List<String> imageUrls,
-    String brand,
     Map<String, String> attributes,
     double rating,
     int totalReviews,
