@@ -47,6 +47,8 @@ spring:
                   - PATCH
                   - OPTIONS
                 allowedHeaders: "*"
+                exposedHeaders:
+                  - X-Total-Count
                 allowCredentials: true
 
           routes:
