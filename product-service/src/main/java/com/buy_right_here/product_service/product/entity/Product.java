@@ -28,6 +28,7 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
     private long categoryId;
+    private Long brandId;
     private String name;
     private String description;
     private double price;
@@ -37,7 +38,6 @@ public class Product {
     private Instant uploadingDate;
     @JdbcTypeCode(SqlTypes.JSON)
     private List<String> imageUrls;
-    private String brand;
     @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, String> attributes;
     private double rating;

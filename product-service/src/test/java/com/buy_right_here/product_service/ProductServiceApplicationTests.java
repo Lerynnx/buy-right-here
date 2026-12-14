@@ -34,8 +34,8 @@ class ProductServiceApplicationTests {
 		ImportExportProductService importExportService = mock(ImportExportProductService.class);
 		ProductMapper productMapper = mock(ProductMapper.class);
 		ProductDTO product = new ProductDTO(
-				1L, 2L, "Keyboard", "Mechanical keyboard", 99.99, 0.21, 12,
-				StockLabel.IN_STOCK, null, List.of(), "Example", java.util.Map.of(), 4.5, 10, true);
+				1L, 2L, 3L, "Keyboard", "Mechanical keyboard", 99.99, 0.21, 12,
+				StockLabel.IN_STOCK, null, List.of(), java.util.Map.of(), 4.5, 10, true);
 
 		when(productService.getProducts(0, 10)).thenReturn(List.of(product));
 		when(productService.getTotalCount()).thenReturn(1);
@@ -52,9 +52,9 @@ class ProductServiceApplicationTests {
 
 		assertEquals(200, response.getStatus());
 		assertEquals("1", response.getHeader("X-Total-Count"));
-		assertEquals("[{\"id\":1,\"categoryId\":2,\"name\":\"Keyboard\",\"description\":\"Mechanical keyboard\","
+		assertEquals("[{\"id\":1,\"categoryId\":2,\"brandId\":3,\"name\":\"Keyboard\",\"description\":\"Mechanical keyboard\","
 				+ "\"price\":99.99,\"tax\":0.21,\"stock\":12,\"stockLabel\":\"IN_STOCK\",\"imageUrls\":[],"
-				+ "\"brand\":\"Example\",\"attributes\":{},\"rating\":4.5,\"totalReviews\":10,\"active\":true}]",
+				+ "\"attributes\":{},\"rating\":4.5,\"totalReviews\":10,\"active\":true}]",
 				response.getContentAsString());
 	}
 
@@ -62,12 +62,12 @@ class ProductServiceApplicationTests {
 	void catalogEndpointPassesFiltersAndReturnsFilteredCount() throws Exception {
 		ProductService productService = mock(ProductService.class);
 		ProductDTO product = new ProductDTO(
-				1L, 2L, "Keyboard", "Mechanical keyboard", 99.99, 0.21, 12,
-				StockLabel.IN_STOCK, null, List.of(), "Example", java.util.Map.of(), 4.5, 10, true);
+				1L, 2L, 3L, "Keyboard", "Mechanical keyboard", 99.99, 0.21, 12,
+				StockLabel.IN_STOCK, null, List.of(), java.util.Map.of(), 4.5, 10, true);
 
-		when(productService.getProductsForCatalog(12, 10, 2L, "Example", 10.0, 100.0, "keyboard"))
+		when(productService.getProductsForCatalog(12, 10, 2L, 3L, 10.0, 100.0, "keyboard"))
 				.thenReturn(List.of(product));
-		when(productService.getTotalCountForCatalog(2L, "Example", 10.0, 100.0, "keyboard"))
+		when(productService.getTotalCountForCatalog(2L, 3L, 10.0, 100.0, "keyboard"))
 				.thenReturn(23);
 
 		MockMvc mvc = MockMvcBuilders
@@ -77,15 +77,15 @@ class ProductServiceApplicationTests {
 				.build();
 
 		var response = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-				.get("/products/catalog?offset=12&limit=10&category=2&brand=Example"
+				.get("/products/catalog?offset=12&limit=10&categoryId=2&brandId=3"
 						+ "&minPrice=10.0&maxPrice=100.0&keywordsString=keyboard"))
 				.andReturn()
 				.getResponse();
 
 		assertEquals(200, response.getStatus());
 		assertEquals("23", response.getHeader("X-Total-Count"));
-		verify(productService).getProductsForCatalog(12, 10, 2L, "Example", 10.0, 100.0, "keyboard");
-		verify(productService).getTotalCountForCatalog(2L, "Example", 10.0, 100.0, "keyboard");
+		verify(productService).getProductsForCatalog(12, 10, 2L, 3L, 10.0, 100.0, "keyboard");
+		verify(productService).getTotalCountForCatalog(2L, 3L, 10.0, 100.0, "keyboard");
 	}
 
 	@Test
@@ -129,8 +129,8 @@ class ProductServiceApplicationTests {
 	void productControllerCapsLimitAtConfiguredMaximum() throws Exception {
 		ProductService productService = mock(ProductService.class);
 		when(productService.getProducts(2, 25)).thenReturn(List.of(
-				new ProductDTO(1L, 1L, "Item", null, 10.0, 0.21, null,
-						null, null, List.of(), null, java.util.Map.of(), 0.0, 0, true)));
+				new ProductDTO(1L, 1L, 1L, "Item", null, 10.0, 0.21, null,
+						null, null, List.of(), java.util.Map.of(), 0.0, 0, true)));
 		when(productService.getTotalCount()).thenReturn(1);
 
 		MockMvc mvc = MockMvcBuilders

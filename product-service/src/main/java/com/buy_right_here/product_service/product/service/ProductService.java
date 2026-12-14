@@ -48,7 +48,7 @@ public class ProductService {
         return (int) productRepository.count();
     }
 
-    public List<ProductDTO> getProductsForCatalog(int offset, int limit, Long category, String brand, Double minPrice, Double maxPrice, String keywordsString) {
+    public List<ProductDTO> getProductsForCatalog(int offset, int limit, Long category, Long brand, Double minPrice, Double maxPrice, String keywordsString) {
         List<ProductDTO> products = productRepository.getProductsForCatalog(offset, limit, category, brand, minPrice, maxPrice, keywordsString).stream()
                 .map(productMapper::toDto)
                 .toList();
@@ -58,7 +58,7 @@ public class ProductService {
     }
 
 
-    public int getTotalCountForCatalog(Long category, String brand, Double minPrice, Double maxPrice, String keywordsString) {
+    public int getTotalCountForCatalog(Long category, Long brand, Double minPrice, Double maxPrice, String keywordsString) {
         int totalCount = productRepository.getTotalCountForCatalog(category, brand, minPrice, maxPrice, keywordsString);
         LOGGER.debug("Total count for catalog with category {}, brand {}, minPrice {}, maxPrice {}, keywords {} is {}", category, brand, minPrice, maxPrice, keywordsString, totalCount);
         return totalCount;

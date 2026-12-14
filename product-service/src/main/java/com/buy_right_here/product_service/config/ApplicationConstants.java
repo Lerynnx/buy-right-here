@@ -10,6 +10,8 @@ public final class ApplicationConstants {
     public static final String ACTUATOR_PATH = "/actuator/**";
     public static final String INVENTORY_PATH = "/inventory";
     public static final String PRODUCTS_FOR_CATALOG_PATH = "/catalog";
+    public static final String CATEGORIES_PATH = "/categories";
+    public static final String BRANDS_PATH = "/brands";
     public static final String INVENTORY_BATCH_PATH = "/inventory/batch";
     public static final String INVENTORY_PRODUCT_PATH = "/inventory/{productId}";
     public static final String TOTAL_COUNT_HEADER = "X-Total-Count";
@@ -22,7 +24,7 @@ public final class ApplicationConstants {
     public static final String EXPORT_FILE_PREFIX = "export-";
     public static final String CSV_FILE_NAME_REGEX = "export-[0-9a-f-]+\\.csv";
     public static final String CSV_HEADER =
-            "id,categoryId,name,description,price,tax,uploadingDate,imageUrls,brand,attributes,rating,totalReviews,active,stock";
+            "id,categoryId,brandId,name,description,price,tax,uploadingDate,imageUrls,attributes,rating,totalReviews,active,stock";
 
     public static final String ADMIN_ROLE = "ADMIN";
     public static final String MANAGER_ROLE = "MANAGER";
@@ -81,7 +83,7 @@ public final class ApplicationConstants {
             "SELECT * FROM products p WHERE "
                     + "(p.active = true) AND "
                     + "(:category IS NULL OR p.category_id = :category) AND "
-                    + "(:brand IS NULL OR p.brand = :brand) AND "
+                    + "(:brand IS NULL OR p.brand_id = :brand) AND "
                     + "(:minPrice IS NULL OR p.price >= :minPrice) AND "
                     + "(:maxPrice IS NULL OR p.price <= :maxPrice) AND "
                     + "(:keywordsString IS NULL OR ("
@@ -94,7 +96,7 @@ public final class ApplicationConstants {
             "SELECT COUNT(*) FROM products p WHERE "
                     + "(p.active = true) AND "
                     + "(:category IS NULL OR p.category_id = :category) AND "
-                    + "(:brand IS NULL OR p.brand = :brand) AND "
+                    + "(:brand IS NULL OR p.brand_id = :brand) AND "
                     + "(:minPrice IS NULL OR p.price >= :minPrice) AND "
                     + "(:maxPrice IS NULL OR p.price <= :maxPrice) AND "
                     + "(:keywordsString IS NULL OR ("
