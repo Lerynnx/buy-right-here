@@ -62,6 +62,29 @@ public class ProductController {
                 String.valueOf(totalCount)).body(products);
     }
 
+    @GetMapping(ApplicationConstants.PRODUCTS_FOR_CATALOG_PATH)
+    public ResponseEntity<List<ProductDTO>> getProductsForCatalog(
+            @RequestParam(defaultValue = ApplicationConstants.DEFAULT_OFFSET) int offset,
+            @RequestParam(defaultValue = ApplicationConstants.DEFAULT_LIMIT) int limit,
+            @RequestParam(required = false) Long category,
+            @RequestParam(required = false) String brand,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) String keywordsString) {
+        if (offset < 0 || limit <= 0) {
+            return ResponseEntity.badRequest().build();
+        } else if (limit > maxLimit) {
+            limit = maxLimit;
+        }
+        List<ProductDTO> products = productService.getProductsForCatalog(offset, limit, category, brand, minPrice, maxPrice, keywordsString);
+        int totalCount = productService.getTotalCountForCatalog(category, brand, minPrice, maxPrice, keywordsString);
+        if (products.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok().header(ApplicationConstants.TOTAL_COUNT_HEADER,
+                String.valueOf(totalCount)).body(products);
+    }
+
     @GetMapping(ApplicationConstants.PRODUCT_ID_PATH)
     public ResponseEntity<ProductDTO> getProductById(@PathVariable Long id) {
         if (id <= 0) {

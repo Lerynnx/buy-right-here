@@ -59,6 +59,36 @@ class ProductServiceApplicationTests {
 	}
 
 	@Test
+	void catalogEndpointPassesFiltersAndReturnsFilteredCount() throws Exception {
+		ProductService productService = mock(ProductService.class);
+		ProductDTO product = new ProductDTO(
+				1L, 2L, "Keyboard", "Mechanical keyboard", 99.99, 0.21, 12,
+				StockLabel.IN_STOCK, null, List.of(), "Example", java.util.Map.of(), 4.5, 10, true);
+
+		when(productService.getProductsForCatalog(12, 10, 2L, "Example", 10.0, 100.0, "keyboard"))
+				.thenReturn(List.of(product));
+		when(productService.getTotalCountForCatalog(2L, "Example", 10.0, 100.0, "keyboard"))
+				.thenReturn(23);
+
+		MockMvc mvc = MockMvcBuilders
+				.standaloneSetup(new ProductController(
+						productService, mock(ImportExportProductService.class),
+						mock(ProductMapper.class), 100))
+				.build();
+
+		var response = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+				.get("/products/catalog?offset=12&limit=10&category=2&brand=Example"
+						+ "&minPrice=10.0&maxPrice=100.0&keywordsString=keyboard"))
+				.andReturn()
+				.getResponse();
+
+		assertEquals(200, response.getStatus());
+		assertEquals("23", response.getHeader("X-Total-Count"));
+		verify(productService).getProductsForCatalog(12, 10, 2L, "Example", 10.0, 100.0, "keyboard");
+		verify(productService).getTotalCountForCatalog(2L, "Example", 10.0, 100.0, "keyboard");
+	}
+
+	@Test
 	void productControllerRejectsInvalidPagination() throws Exception {
 		ProductService productService = mock(ProductService.class);
 		MockMvc mvc = MockMvcBuilders

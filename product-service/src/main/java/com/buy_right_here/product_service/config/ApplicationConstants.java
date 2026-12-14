@@ -9,6 +9,7 @@ public final class ApplicationConstants {
     public static final String IMPORT_PATH = "/import";
     public static final String ACTUATOR_PATH = "/actuator/**";
     public static final String INVENTORY_PATH = "/inventory";
+    public static final String PRODUCTS_FOR_CATALOG_PATH = "/catalog";
     public static final String INVENTORY_BATCH_PATH = "/inventory/batch";
     public static final String INVENTORY_PRODUCT_PATH = "/inventory/{productId}";
     public static final String TOTAL_COUNT_HEADER = "X-Total-Count";
@@ -76,6 +77,31 @@ public final class ApplicationConstants {
 
     public static final String PRODUCT_PAGINATION_QUERY =
             "SELECT * FROM products p ORDER BY p.id LIMIT :limit OFFSET :offset";
+    public static final String PRODUCT_CATALOG_QUERY =
+            "SELECT * FROM products p WHERE "
+                    + "(p.active = true) AND "
+                    + "(:category IS NULL OR p.category_id = :category) AND "
+                    + "(:brand IS NULL OR p.brand = :brand) AND "
+                    + "(:minPrice IS NULL OR p.price >= :minPrice) AND "
+                    + "(:maxPrice IS NULL OR p.price <= :maxPrice) AND "
+                    + "(:keywordsString IS NULL OR ("
+                    + "LOWER(p.name) LIKE CONCAT('%', LOWER(:keywordsString), '%') OR "
+                    + "LOWER(p.description) LIKE CONCAT('%', LOWER(:keywordsString), '%') OR "
+                    + "LOWER(p.attributes::text) LIKE CONCAT('%', LOWER(:keywordsString), '%')"
+                    + ")) "
+                    + "ORDER BY p.id LIMIT :limit OFFSET :offset";
+     public static final String PRODUCT_CATALOG_COUNT_QUERY =
+            "SELECT COUNT(*) FROM products p WHERE "
+                    + "(p.active = true) AND "
+                    + "(:category IS NULL OR p.category_id = :category) AND "
+                    + "(:brand IS NULL OR p.brand = :brand) AND "
+                    + "(:minPrice IS NULL OR p.price >= :minPrice) AND "
+                    + "(:maxPrice IS NULL OR p.price <= :maxPrice) AND "
+                    + "(:keywordsString IS NULL OR ("
+                    + "LOWER(p.name) LIKE CONCAT('%', LOWER(:keywordsString), '%') OR "
+                    + "LOWER(p.description) LIKE CONCAT('%', LOWER(:keywordsString), '%') OR "
+                    + "LOWER(p.attributes::text) LIKE CONCAT('%', LOWER(:keywordsString), '%')"
+                    + "))";
 
     private ApplicationConstants() {
     }
