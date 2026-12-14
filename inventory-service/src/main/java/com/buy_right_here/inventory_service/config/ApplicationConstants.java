@@ -23,7 +23,7 @@ public final class ApplicationConstants {
     public static final String EXPORT_FILE_PREFIX = "export-";
     public static final String CSV_FILE_NAME_REGEX = "export-[0-9a-f-]+\\.csv";
     public static final String CSV_HEADER =
-            "id,categoryId,name,description,price,tax,uploadingDate,imageUrls,brand,attributes,rating,totalReviews,active,stock";
+            "id,categoryId,brandId,name,description,price,tax,uploadingDate,imageUrls,attributes,rating,totalReviews,active,stock";
 
     public static final String ADMIN_ROLE = "ADMIN";
     public static final String MANAGER_ROLE = "MANAGER";
