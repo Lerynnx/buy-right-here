@@ -7,6 +7,8 @@ volumes:
   redis-data:
   prometheus-data:
   grafana-data:
+  loki-data:
+  alloy-data:
   pulsar-data:
   pulsar-conf:
 
@@ -132,6 +134,42 @@ services:
       - ecommerce-net
 
   # ---------------------------------------------------
+  # Loki (application log storage)
+  # ---------------------------------------------------
+  loki:
+    image: grafana/loki:latest
+    container_name: loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/loki.yaml
+    volumes:
+      - ./loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    networks:
+      - ecommerce-net
+
+  # ---------------------------------------------------
+  # Grafana Alloy (application log collection)
+  # ---------------------------------------------------
+  alloy:
+    image: grafana/alloy:latest
+    container_name: alloy
+    restart: unless-stopped
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ./api-gateway/logs:/var/log/buy-right-here/api-gateway:ro
+      - ./product-service/logs:/var/log/buy-right-here/product-service:ro
+      - ./inventory-service/logs:/var/log/buy-right-here/inventory-service:ro
+      - alloy-data:/var/lib/alloy/data
+    depends_on:
+      - loki
+    networks:
+      - ecommerce-net
+
+  # ---------------------------------------------------
   # Grafana (dashboards)
   # ---------------------------------------------------
   grafana:
@@ -139,14 +177,18 @@ services:
     container_name: grafana
     restart: unless-stopped
     environment:
-      GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
     volumes:
       - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
       - "3001:3000"
     depends_on:
       - prometheus
+      - loki
     networks:
       - ecommerce-net
 
@@ -167,6 +209,9 @@ services:
       PRODUCT_SERVICE_URL: http://product-service:8084
       INVENTORY_SERVICE_URL: http://inventory-service:8085
       MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
+      LOG_FILE: /app/logs/api-gateway.log
+    volumes:
+      - ./api-gateway/logs:/app/logs
     ports:
       - "8080:8080"
     depends_on:
