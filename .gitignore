@@ -1,1 +1,4 @@
 /docs/
+/api-gateway/logs/
+/product-service/logs/
+/inventory-service/logs/
