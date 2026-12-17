@@ -34,3 +34,8 @@ UI user press import button -> gateway -> product service -> import process
 Notify service --> Gateway(SSE) --> UI alert
       |
 Send email to user
+
+
+Pendiente: aunque el catálogo responde correctamente, la API local de Zipkin sigue devolviendo una lista de servicios vacía; por ahora, sus ejemplos de búsqueda no encontrarán trazas hasta que las aplicaciones reporten spans. JSON y git diff --check pasaron.
+
+

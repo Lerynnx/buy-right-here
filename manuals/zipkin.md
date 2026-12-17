@@ -31,22 +31,43 @@ Send a request through the gateway, for example:
 curl -i "http://localhost:8080/api/products/catalog"
 ```
 
-This public catalog request should create a trace containing the gateway and
-product service spans. To exercise the product-to-inventory call as well, request
-an existing product:
+The catalog endpoint is public and should create a trace containing gateway
+and product-service spans. Product detail requests require a valid access
+token; without one, the gateway returns `401` before calling the product
+service:
 
 ```sh
-curl -i "http://localhost:8080/api/products/1"
+curl -i -H "Authorization: Bearer $ACCESS_TOKEN" \
+  "http://localhost:8080/api/products/1"
 ```
 
-Replace `1` with an ID present in the product database. The product detail
-handler requests that product's inventory, so the trace should also include
+Set `ACCESS_TOKEN` to a token obtained through the application's Keycloak
+login. Replace `1` with an existing product ID; the product detail handler
+also requests its inventory.
+
+## Search for traces
+
+In the Zipkin UI, select `api-gateway`, choose a time range that includes the
+request, and click **Run Query**. Open a result to inspect its spans, timing,
+and parent/child relationships. A catalog request should include
+`product-service`; an authenticated product detail request can also include
 `inventory-service`.
 
-In the Zipkin UI, select a service such as `api-gateway`, optionally set a time
-range, and click **Run Query**. Open a trace to inspect its spans, timing, and
-parent/child relationships. Traces appear only after application traffic has
-been generated.
+The same searches are available through Zipkin's API:
+
+```sh
+# List services that have reported spans.
+curl "http://localhost:9411/api/v2/services"
+
+# Find recent traces containing a span from the gateway.
+curl "http://localhost:9411/api/v2/traces?serviceName=api-gateway&limit=5"
+
+# Search traces that include the product service.
+curl "http://localhost:9411/api/v2/traces?serviceName=product-service&limit=5"
+```
+
+In PowerShell, use `curl.exe` instead of the `curl` alias. These searches only
+return traces that have been generated and reported; they do not create traces.
 
 ## Configuration
 
@@ -72,6 +93,11 @@ application container itself.
   and that the applications use `zipkin`, not `localhost`, as the hostname.
 - Generate a new request and widen the Zipkin search time range. Existing
   requests are not retroactively traced.
+- If `http://localhost:9411/api/v2/services` returns an empty list, no services
+  have reported spans yet. Confirm the request succeeded, the applications
+  point to `http://zipkin:9411/api/v2/spans` in Compose, and their tracing
+  sampling probability is greater than zero.
 - If gateway traces appear but downstream spans do not, check that the relevant
   service is running and that the request reaches it. An inventory span is
-  expected for a product detail request only when that product exists.
+  expected for a product detail request only when the request is authenticated
+  and that product exists.

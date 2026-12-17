@@ -9,9 +9,9 @@ from the Grafana container on the Compose network; do not use `localhost` for
 these connections.
 
 The **Application Log Levels** dashboard is preloaded in the **Application
-Logs** folder. It contains INFO, WARN, and ERROR pie charts grouped by service.
-Use **Explore** to query Prometheus metrics or Loki logs, or create additional
-dashboards and panels as needed.
+Logs** folder. Its INFO, WARN, and ERROR horizontal bar gauges show one bar per
+service. Use **Explore** to query Prometheus metrics or Loki logs, or create
+additional dashboards and panels as needed.
 
 ## Sign in
 
@@ -37,8 +37,8 @@ curl.exe -i "http://localhost:8080/api/products/catalog"
 ```
 
 Then open **Dashboards → Application Logs → Application Log Levels** and choose
-a time range. Each pie shows the matching number of messages per service within
-that range; the dashboard refreshes every 30 seconds.
+a time range. Each bar gauge shows the matching message count for each service
+within that range; the dashboard refreshes every 30 seconds.
 
 The dashboard counts log lines whose levels are INFO, WARN, or ERROR. It reads
 the current application log files through Alloy; multiline stack-trace lines
@@ -56,7 +56,18 @@ selected time range.
    sum by (service) (count_over_time({service=~".+"} | level="ERROR" [$__range]))
    ```
 
-   Change `ERROR` to `INFO`, `WARN`, or another parsed level.
+   The result has one series per service. Filter to one service, or change
+   `ERROR` to `INFO` or `WARN`, for example:
+
+   ```logql
+   {service="product-service"} | level="ERROR"
+   ```
+
+   To count warnings separately by service:
+
+   ```logql
+   sum by (service) (count_over_time({service=~".+"} | level="WARN" [$__range]))
+   ```
 
 4. To check scrape status in Prometheus, run:
 
@@ -76,6 +87,9 @@ selected time range.
 - If no log counts appear, generate new requests, widen the dashboard time range,
   and verify that the application log files are being written under each
   service's `logs` directory.
+- If a panel shows only `Value #A`, reload the dashboard and check that its Loki
+  query returns a `service` label for each result. The provisioned panels use
+  bar gauges so each service is displayed as a separately named bar.
 - If Prometheus queries fail, check that targets are `UP` at
   [`http://localhost:9090/targets`](http://localhost:9090/targets).
 - Loki retains logs for 14 days. The local Compose setup has no authentication

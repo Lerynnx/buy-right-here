@@ -114,7 +114,7 @@ services:
     healthcheck:
       test: ["CMD-SHELL", "bin/pulsar-admin brokers healthcheck | grep -q ok"]
       interval: 10s
-      timeout: 5s
+      timeout: 30s
       retries: 30
       start_period: 20s
 

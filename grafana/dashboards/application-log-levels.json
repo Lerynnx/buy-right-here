@@ -40,7 +40,44 @@
           "mappings": [],
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "api-gateway"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "product-service"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #C"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "inventory-service"
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 10,
@@ -50,16 +87,12 @@
       },
       "id": 1,
       "options": {
-        "displayLabels": [
-          "name",
-          "value"
-        ],
-        "legend": {
-          "displayMode": "list",
-          "placement": "right",
-          "showLegend": true
-        },
-        "pieType": "pie",
+        "displayMode": "basic",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -67,11 +100,10 @@
           "fields": "",
           "values": false
         },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "desc"
-        }
+        "showUnfilled": true,
+        "sizing": "auto",
+        "text": {},
+        "valueMode": "color"
       },
       "pluginVersion": "11.0.0",
       "targets": [
@@ -82,14 +114,38 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum by (service) (count_over_time({service=~\".+\"} | level=\"INFO\" [$__range]))",
-          "legendFormat": "{{service}}",
+          "expr": "sum(count_over_time({service=\"api-gateway\"} | level=\"INFO\" [$__range]))",
+          "legendFormat": "api-gateway",
           "queryType": "instant",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "direction": "backward",
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"product-service\"} | level=\"INFO\" [$__range]))",
+          "legendFormat": "product-service",
+          "queryType": "instant",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "direction": "backward",
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"inventory-service\"} | level=\"INFO\" [$__range]))",
+          "legendFormat": "inventory-service",
+          "queryType": "instant",
+          "refId": "C"
         }
       ],
       "title": "INFO logs by service",
-      "type": "piechart"
+      "type": "bargauge"
     },
     {
       "datasource": {
@@ -111,7 +167,44 @@
           "mappings": [],
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "api-gateway"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "product-service"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #C"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "inventory-service"
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 10,
@@ -121,16 +214,12 @@
       },
       "id": 2,
       "options": {
-        "displayLabels": [
-          "name",
-          "value"
-        ],
-        "legend": {
-          "displayMode": "list",
-          "placement": "right",
-          "showLegend": true
-        },
-        "pieType": "pie",
+        "displayMode": "basic",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -138,11 +227,10 @@
           "fields": "",
           "values": false
         },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "desc"
-        }
+        "showUnfilled": true,
+        "sizing": "auto",
+        "text": {},
+        "valueMode": "color"
       },
       "pluginVersion": "11.0.0",
       "targets": [
@@ -153,14 +241,38 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum by (service) (count_over_time({service=~\".+\"} | level=\"WARN\" [$__range]))",
-          "legendFormat": "{{service}}",
+          "expr": "sum(count_over_time({service=\"api-gateway\"} | level=\"WARN\" [$__range]))",
+          "legendFormat": "api-gateway",
           "queryType": "instant",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "direction": "backward",
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"product-service\"} | level=\"WARN\" [$__range]))",
+          "legendFormat": "product-service",
+          "queryType": "instant",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "direction": "backward",
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"inventory-service\"} | level=\"WARN\" [$__range]))",
+          "legendFormat": "inventory-service",
+          "queryType": "instant",
+          "refId": "C"
         }
       ],
       "title": "WARN logs by service",
-      "type": "piechart"
+      "type": "bargauge"
     },
     {
       "datasource": {
@@ -182,7 +294,44 @@
           "mappings": [],
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "api-gateway"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "product-service"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #C"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "inventory-service"
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 10,
@@ -192,16 +341,12 @@
       },
       "id": 3,
       "options": {
-        "displayLabels": [
-          "name",
-          "value"
-        ],
-        "legend": {
-          "displayMode": "list",
-          "placement": "right",
-          "showLegend": true
-        },
-        "pieType": "pie",
+        "displayMode": "basic",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -209,11 +354,10 @@
           "fields": "",
           "values": false
         },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "desc"
-        }
+        "showUnfilled": true,
+        "sizing": "auto",
+        "text": {},
+        "valueMode": "color"
       },
       "pluginVersion": "11.0.0",
       "targets": [
@@ -224,14 +368,38 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum by (service) (count_over_time({service=~\".+\"} | level=\"ERROR\" [$__range]))",
-          "legendFormat": "{{service}}",
+          "expr": "sum(count_over_time({service=\"api-gateway\"} | level=\"ERROR\" [$__range]))",
+          "legendFormat": "api-gateway",
           "queryType": "instant",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "direction": "backward",
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"product-service\"} | level=\"ERROR\" [$__range]))",
+          "legendFormat": "product-service",
+          "queryType": "instant",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "direction": "backward",
+          "editorMode": "code",
+          "expr": "sum(count_over_time({service=\"inventory-service\"} | level=\"ERROR\" [$__range]))",
+          "legendFormat": "inventory-service",
+          "queryType": "instant",
+          "refId": "C"
         }
       ],
       "title": "ERROR logs by service",
-      "type": "piechart"
+      "type": "bargauge"
     }
   ],
   "refresh": "30s",
@@ -251,5 +419,5 @@
   "timezone": "browser",
   "title": "Application Log Levels",
   "uid": "application-log-levels",
-  "version": 1
+  "version": 5
 }
