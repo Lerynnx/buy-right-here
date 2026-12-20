@@ -19,7 +19,7 @@ function SiteHeader({
   onThemeChange,
 }: Readonly<SiteHeaderProps>) {
   return (
-    <header className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center border-b border-base-300 py-3">
+    <header className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto] items-center border-b border-base-300 py-3 md:grid-cols-[1fr_auto_1fr]">
       <a className="flex items-center" href="/" aria-label="Buy Right Here home">
         <img className="h-14 w-20 object-contain" src={logo} alt="Buy Right Here" />
       </a>
