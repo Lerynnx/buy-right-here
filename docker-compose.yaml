@@ -102,12 +102,15 @@ services:
     container_name: pulsar
     restart: unless-stopped
     command: bin/pulsar standalone
+    environment:
+      PULSAR_MEM: "-Xms512m -Xmx512m -XX:MaxDirectMemorySize=256m"
+      PULSAR_PREFIX_advertisedAddress: pulsar
+      PULSAR_PREFIX_bookkeeper.useHostNameAsBookieID: "true"
     ports:
       - "6650:6650"
       - "8086:8080"
     volumes:
       - pulsar-data:/pulsar/data
-      - pulsar-conf:/pulsar/conf
     stop_grace_period: 60s
     networks:
       - ecommerce-net
@@ -116,7 +119,7 @@ services:
       interval: 10s
       timeout: 30s
       retries: 30
-      start_period: 20s
+      start_period: 60s
 
   # ---------------------------------------------------
   # Prometheus (metrics collection)
