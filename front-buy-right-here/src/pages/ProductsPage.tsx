@@ -3,7 +3,8 @@ import Keycloak from 'keycloak-js'
 import backgroundDark from '../assets/backgroundDark.webp'
 import backgroundLight from '../assets/backgroundLight.webp'
 import Pagination from '../components/Pagination'
-import ProductCard, { ProductCardSkeleton, type Product } from '../components/ProductCard'
+import ProductCard, { ProductCardSkeleton, type CartItem, type Product } from '../components/ProductCard'
+import ProductDetailsDialog from '../components/ProductDetailsDialog'
 import SiteHeader from '../components/SiteHeader'
 import StorefrontLayout from '../layouts/StorefrontLayout'
 import { getInitialTheme, saveTheme, type Theme } from '../theme'
@@ -50,6 +51,8 @@ function ProductsPage() {
   const [totalCount, setTotalCount] = useState(0)
   const [filters, setFilters] = useState<CatalogFilters>(emptyFilters)
   const [draftFilters, setDraftFilters] = useState<CatalogFilters>(emptyFilters)
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [cartItems, setCartItems] = useState<CartItem[]>([])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -163,6 +166,7 @@ function ProductsPage() {
         onLogout={logout}
         theme={theme}
         onThemeChange={setTheme}
+        cartItems={cartItems}
       />
       <section className="mx-auto w-full max-w-7xl py-10" aria-labelledby="catalog-title">
         <div className="mb-8">
@@ -248,6 +252,7 @@ function ProductsPage() {
                 product={product}
                 categoryName={categoryNames.get(product.categoryId)}
                 brandName={product.brandId === null ? undefined : brandNames.get(product.brandId)}
+                onSelect={() => setSelectedProduct(product)}
               />
             ))}
           </div>
@@ -261,6 +266,26 @@ function ProductsPage() {
           />
         )}
       </section>
+      {selectedProduct && (
+        <ProductDetailsDialog
+          product={selectedProduct}
+          categoryName={categoryNames.get(selectedProduct.categoryId)}
+          brandName={selectedProduct.brandId === null ? undefined : brandNames.get(selectedProduct.brandId)}
+          onClose={() => setSelectedProduct(null)}
+          onAddToCart={(quantity) => {
+            setCartItems((currentItems) => {
+              const existingItem = currentItems.find((item) => item.product.id === selectedProduct.id)
+              if (!existingItem) return [...currentItems, { product: selectedProduct, quantity }]
+              return currentItems.map((item) =>
+                item.product.id === selectedProduct.id
+                  ? { ...item, quantity: item.quantity + quantity }
+                  : item,
+              )
+            })
+            setSelectedProduct(null)
+          }}
+        />
+      )}
     </StorefrontLayout>
   )
 }

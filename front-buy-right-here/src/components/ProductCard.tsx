@@ -12,14 +12,22 @@ export type Product = {
   stock: number | null
   stockLabel?: StockLabel | null
   imageUrls?: string[]
+  attributes?: Record<string, string> | null
   brand?: string
   rating?: number
+  totalReviews?: number
+}
+
+export type CartItem = {
+  product: Product
+  quantity: number
 }
 
 type ProductCardProps = {
   product: Product
   categoryName?: string
   brandName?: string
+  onSelect: () => void
 }
 
 export function ProductCardSkeleton() {
@@ -56,14 +64,27 @@ function getStockStatus(stockLabel?: StockLabel | null) {
   }
 }
 
-function ProductCard({ product, categoryName, brandName }: Readonly<ProductCardProps>) {
+function ProductCard({ product, categoryName, brandName, onSelect }: Readonly<ProductCardProps>) {
   const stockStatus = getStockStatus(product.stockLabel)
   const imageUrl = product.imageUrls?.[0]
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
   const imageSource = imageUrl && failedImageUrl !== imageUrl ? imageUrl : productPlaceholder
 
   return (
-    <article className="card w-full bg-base-100/20 backdrop-blur-md border border-white/20 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+    <article
+      className="card w-full cursor-pointer border border-white/20 bg-base-100/20 shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-lg"
+      role="button"
+      tabIndex={0}
+      aria-haspopup="dialog"
+      aria-label={`View details for ${product.name}`}
+      onClick={onSelect}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onSelect()
+        }
+      }}
+    >
       <figure className="aspect-[1.2] bg-base-200">
         <img
           className="size-full object-cover"
@@ -73,9 +94,7 @@ function ProductCard({ product, categoryName, brandName }: Readonly<ProductCardP
         />
       </figure>
       <div className="card-body">
-        <h2 className="card-title">
-          {product.name}
-        </h2>
+        <h2 className="card-title">{product.name}</h2>
         <div className="flex flex-wrap gap-2">
           {categoryName && <span className="badge badge-outline">{categoryName}</span>}
           {brandName && <span className="badge badge-outline">{brandName}</span>}

@@ -1,5 +1,6 @@
 import type { Theme } from '../theme'
 import logo from '../assets/logo.webp'
+import type { CartItem } from './ProductCard'
 
 type SiteHeaderProps = {
   authenticated: boolean
@@ -8,6 +9,7 @@ type SiteHeaderProps = {
   onLogout: () => void
   theme: Theme
   onThemeChange: (theme: Theme) => void
+  cartItems?: CartItem[]
 }
 
 function SiteHeader({
@@ -17,7 +19,11 @@ function SiteHeader({
   onLogout,
   theme,
   onThemeChange,
+  cartItems = [],
 }: Readonly<SiteHeaderProps>) {
+  const cartQuantity = cartItems.reduce((total, item) => total + item.quantity, 0)
+  const cartTotal = cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0)
+
   return (
     <header className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto] items-center border-b border-base-300 py-3 md:grid-cols-[1fr_auto_1fr]">
       <a className="flex items-center" href="/" aria-label="Buy Right Here home">
@@ -45,14 +51,41 @@ function SiteHeader({
                 d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"
               />
             </svg>
+            {cartQuantity > 0 && (
+              <span className="badge badge-primary badge-sm absolute right-0 top-0">{cartQuantity}</span>
+            )}
           </summary>
-          <div className="card card-sm dropdown-content z-10 mt-3 w-52 bg-base-100 shadow">
+          <div className="card card-sm dropdown-content z-10 mt-3 w-72 bg-base-100 shadow">
             <div className="card-body">
               <span className="text-lg font-bold">Shopping cart</span>
-              <span className="text-base-content/70">Your cart is empty.</span>
-              <div className="card-actions">
-                <a className="btn btn-primary btn-block" href="/products">Browse products</a>
-              </div>
+              {cartItems.length === 0 ? (
+                <>
+                  <span className="text-base-content/70">Your cart is empty.</span>
+                  <div className="card-actions">
+                    <a className="btn btn-primary btn-block" href="/products">Browse products</a>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <ul className="max-h-64 space-y-3 overflow-y-auto">
+                    {cartItems.map(({ product, quantity }) => (
+                      <li key={product.id} className="flex items-start justify-between gap-3 text-sm">
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium">{product.name}</span>
+                          <span className="text-base-content/60">{quantity} × {product.price.toFixed(2)} €</span>
+                        </span>
+                        <span className="shrink-0 font-semibold">
+                          {(quantity * product.price).toFixed(2)} €
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex justify-between border-t border-base-content/10 pt-3 font-bold">
+                    <span>Total</span>
+                    <span>{cartTotal.toFixed(2)} €</span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </details>
