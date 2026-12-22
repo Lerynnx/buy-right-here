@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import productPlaceholder from '../assets/productPlaceholder.webp'
 import { StockLabel } from '../types/StockLabel'
+import { getStockStatus } from './stockStatus'
 
 export type Product = {
   id: number
@@ -9,7 +10,7 @@ export type Product = {
   name: string
   description: string
   price: number
-  stock: number | null
+  stock?: number | null
   stockLabel?: StockLabel | null
   imageUrls?: string[]
   attributes?: Record<string, string> | null
@@ -47,21 +48,6 @@ export function ProductCardSkeleton() {
       </div>
     </article>
   )
-}
-
-function getStockStatus(stockLabel?: StockLabel | null) {
-  switch (stockLabel) {
-    case StockLabel.SOLD_OUT:
-      return { text: 'Sold out', className: 'badge-neutral' }
-    case StockLabel.LAST_UNITS:
-      return { text: 'Last units', className: 'badge-error' }
-    case StockLabel.LOW_STOCK:
-      return { text: 'Low stock', className: 'badge-warning' }
-    case StockLabel.IN_STOCK:
-      return { text: 'Stock', className: 'badge-success' }
-    default:
-      return null
-  }
 }
 
 function ProductCard({ product, categoryName, brandName, onSelect }: Readonly<ProductCardProps>) {
