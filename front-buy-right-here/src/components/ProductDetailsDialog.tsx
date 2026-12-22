@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import productPlaceholder from '../assets/productPlaceholder.webp'
 import { StockLabel } from '../types/StockLabel'
 import type { Product } from './ProductCard'
+import { getStockStatus } from './stockStatus'
 
 type ProductDetailsDialogProps = {
   product: Product
@@ -24,6 +25,7 @@ function ProductDetailsDialog({
   const [failedImages, setFailedImages] = useState<number[]>([])
   const images = product.imageUrls?.length ? product.imageUrls : [productPlaceholder]
   const soldOut = product.stock === 0 || product.stockLabel === StockLabel.SOLD_OUT
+  const stockStatus = getStockStatus(product.stockLabel)
   const attributes = Object.entries(product.attributes ?? {})
   const reviewCount = product.totalReviews ?? 0
   const normalizedRating = Math.max(0, Math.min(5, product.rating ?? 0))
@@ -147,7 +149,17 @@ function ProductDetailsDialog({
             <dl className="mt-6 grid grid-cols-2 gap-3 rounded-box border border-primary/10 bg-primary/5 p-4 text-sm">
               <dt className="text-base-content/60">Availability</dt>
               <dd className="text-right font-medium">
-                {soldOut ? 'Sold out' : product.stock === null ? 'In stock' : `${product.stock} units`}
+                {stockStatus ? (
+                  <span className={`font-bold badge ${stockStatus.className}`}>
+                    {stockStatus.text}
+                  </span>
+                ) : soldOut ? (
+                  'Sold out'
+                ) : product.stock != null ? (
+                  `${product.stock} units`
+                ) : (
+                  'Availability unknown'
+                )}
               </dd>
               {product.brand && (
                 <>
