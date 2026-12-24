@@ -1,12 +1,3 @@
-Keycloak roles
-
-ANONYMOUS
-CLIENT
-ADMIN
-MANAGER
-
-
-
 The type of font used for the word Service banner is: small
 https://patorjk.com/software/taag/#p=display&f=Small&t=Product+Service&x=none&v=4&h=4&w=80&we=false
 
@@ -36,6 +27,6 @@ Notify service --> Gateway(SSE) --> UI alert
 Send email to user
 
 
-Pendiente: aunque el catálogo responde correctamente, la API local de Zipkin sigue devolviendo una lista de servicios vacía; por ahora, sus ejemplos de búsqueda no encontrarán trazas hasta que las aplicaciones reporten spans. JSON y git diff --check pasaron.
+To be resolved: although the catalogue responds correctly, the local Zipkin API continues to return an empty list of services; for the time being, its search examples will not find any traces until the applications report spans. JSON and `git diff --check` passed.
 
-
+To migrate inventory-service to Quarkus, we will need to replace Zipkin with OpenTelemetry
