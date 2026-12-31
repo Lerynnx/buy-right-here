@@ -2,7 +2,7 @@ FROM eclipse-temurin:25-jdk AS build
 
 WORKDIR /workspace
 COPY . .
-RUN chmod +x gradlew && ./gradlew bootJar --no-daemon
+RUN sed -i 's/\r$//' gradlew && chmod +x gradlew && ./gradlew bootJar --no-daemon
 
 FROM eclipse-temurin:25-jre
 
