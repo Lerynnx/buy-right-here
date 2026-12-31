@@ -14,7 +14,6 @@ export type DeliveryDetails = {
 type CheckoutDialogProps = {
   cartItems: CartItem[]
   deliveryDetails: DeliveryDetails
-  profileLoading: boolean
   profileError: string | null
   checkoutError: string | null
   submitting: boolean
@@ -26,7 +25,6 @@ type CheckoutDialogProps = {
 function CheckoutDialog({
   cartItems,
   deliveryDetails,
-  profileLoading,
   profileError,
   checkoutError,
   submitting,
@@ -93,9 +91,8 @@ function CheckoutDialog({
 
         <form className="mt-6 space-y-4" onSubmit={submit}>
           <h3 className="font-semibold">Delivery details</h3>
-          {profileLoading && <p className="text-sm text-base-content/60">Loading your Keycloak profile…</p>}
           {profileError && <p className="text-sm text-error" role="alert">{profileError} You can still enter the details manually.</p>}
-          <fieldset className="grid gap-4 sm:grid-cols-2" disabled={profileLoading}>
+          <fieldset className="grid gap-4 sm:grid-cols-2">
             <label className="form-control">
               <span className="label-text mb-2">Recipient</span>
               <input className="input input-bordered w-full" autoComplete="name" required value={deliveryDetails.recipient} onChange={(event) => updateField('recipient', event.target.value)} />
@@ -128,7 +125,7 @@ function CheckoutDialog({
           {checkoutError && <p className="text-sm text-error" role="alert">{checkoutError}</p>}
           <div className="modal-action">
             <button className="btn btn-ghost" type="button" onClick={() => dialogRef.current?.close()} disabled={submitting}>Cancel</button>
-            <button className="btn btn-primary" type="submit" disabled={profileLoading || submitting || cartItems.length === 0}>
+            <button className="btn btn-primary" type="submit" disabled={submitting || cartItems.length === 0}>
               {submitting ? 'Submitting…' : 'Checkout'}
             </button>
           </div>

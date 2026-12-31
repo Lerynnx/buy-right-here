@@ -88,7 +88,6 @@ function ProductsPage() {
   const [cartError, setCartError] = useState<string | null>(null)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [deliveryDetails, setDeliveryDetails] = useState<DeliveryDetails>(emptyDeliveryDetails)
-  const [profileLoading, setProfileLoading] = useState(false)
   const [profileError, setProfileError] = useState<string | null>(null)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
 
@@ -241,32 +240,29 @@ function ProductsPage() {
 
   const login = () => void keycloak.login({ redirectUri: window.location.href })
   const logout = () => void keycloak.logout({ redirectUri: window.location.origin })
-  const processOrder = async () => {
+  const processOrder = () => {
     if (!authenticated) {
       void keycloak.login({ redirectUri: window.location.href })
       return
     }
     setCheckoutOpen(true)
-    setProfileLoading(true)
-    setProfileError(null)
     setCheckoutError(null)
-    try {
-      const profile = await keycloak.loadUserProfile()
-      const attributes = profile.attributes ?? {}
-      setDeliveryDetails({
-        recipient: [profile.firstName, profile.lastName].filter(Boolean).join(' '),
-        email: profile.email ?? '',
-        phone: profileValue(attributes.phone),
-        streetAddress: profileValue(attributes.streetAddress),
-        city: profileValue(attributes.city),
-        postalCode: profileValue(attributes.postalCode),
-        country: profileValue(attributes.country),
-      })
-    } catch (requestError) {
-      setProfileError(requestError instanceof Error ? requestError.message : 'Your Keycloak profile could not be loaded.')
-    } finally {
-      setProfileLoading(false)
+    const claims = keycloak.tokenParsed ?? {}
+    const details = {
+      recipient: [claims.given_name, claims.family_name].filter(Boolean).join(' ') || claims.name || '',
+      email: claims.email ?? '',
+      phone: profileValue(claims.phone),
+      streetAddress: profileValue(claims.streetAddress),
+      city: profileValue(claims.city),
+      postalCode: profileValue(claims.postalCode),
+      country: profileValue(claims.country),
     }
+    setDeliveryDetails(details)
+    setProfileError(
+      Object.values(details).some((value) => !value.trim())
+        ? 'Some saved contact or delivery details are not available in your Keycloak profile.'
+        : null,
+    )
   }
 
   const submitOrder = () => {
@@ -424,7 +420,6 @@ function ProductsPage() {
         <CheckoutDialog
           cartItems={cartItems}
           deliveryDetails={deliveryDetails}
-          profileLoading={profileLoading}
           profileError={profileError}
           checkoutError={checkoutError}
           submitting={false}

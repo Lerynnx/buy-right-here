@@ -26,6 +26,11 @@ Los carritos anónimos no están habilitados.
 
 El botón **Process order** sigue preparando el resumen y los datos de entrega; **Checkout**
 queda pendiente de la implementación de `order-service` y no vacía el carrito.
+Los datos de contacto y dirección se leen de los atributos del perfil de Keycloak incluidos
+en el token. El export del realm configura los mappers del cliente `frontend`; para realms
+ya existentes, hay que añadir esos mappers al cliente desde la consola de administración
+de Keycloak, ya que la importación inicial no actualiza un realm existente. Los cambios al
+perfil se reflejarán en un token nuevo.
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
