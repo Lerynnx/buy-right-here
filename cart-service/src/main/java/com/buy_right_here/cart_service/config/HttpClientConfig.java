@@ -9,9 +9,7 @@ import org.springframework.web.client.RestClient;
 public class HttpClientConfig {
 
     @Bean
-    RestClient productRestClient(
-            RestClient.Builder builder,
-            @Value("${app.product.base-url}") String productBaseUrl) {
-        return builder.baseUrl(productBaseUrl).build();
+    RestClient productRestClient(@Value("${app.product.base-url}") String productBaseUrl) {
+        return RestClient.create(productBaseUrl);
     }
 }

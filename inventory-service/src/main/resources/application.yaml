@@ -15,6 +15,9 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+    url: ${SPRING_FLYWAY_URL:${SPRING_DATASOURCE_URL:jdbc:postgresql://inventory-db:5432/inventory}}
+    user: ${SPRING_FLYWAY_USER:${SPRING_DATASOURCE_USERNAME:inventory}}
+    password: ${SPRING_FLYWAY_PASSWORD:${SPRING_DATASOURCE_PASSWORD:inventory}}
   security:
     oauth2:
       resourceserver:
