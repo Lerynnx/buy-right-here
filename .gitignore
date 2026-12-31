@@ -2,3 +2,11 @@
 /api-gateway/logs/
 /product-service/logs/
 /inventory-service/logs/
+
+**/bin/
+**/dist/
+**/dist-ssr/
+**/build/
+**/.gradle/
+**/node_modules/
+**/logs/
