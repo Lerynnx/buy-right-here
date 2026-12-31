@@ -5,9 +5,11 @@ import backgroundLight from '../assets/backgroundLight.webp'
 import Pagination from '../components/Pagination'
 import ProductCard, { ProductCardSkeleton, type CartItem, type Product } from '../components/ProductCard'
 import ProductDetailsDialog from '../components/ProductDetailsDialog'
+import CheckoutDialog, { type DeliveryDetails } from '../components/CheckoutDialog'
 import SiteHeader from '../components/SiteHeader'
 import StorefrontLayout from '../layouts/StorefrontLayout'
 import { getInitialTheme, saveTheme, type Theme } from '../theme'
+import type { StockLabel } from '../types/StockLabel'
 
 type CatalogFilters = {
   categoryId: string
@@ -32,11 +34,41 @@ const keycloak = new Keycloak({
 })
 const apiUrl = import.meta.env.VITE_API_URL ?? '/api'
 const pageSize = 12
+const emptyDeliveryDetails: DeliveryDetails = {
+  recipient: '',
+  email: '',
+  phone: '',
+  streetAddress: '',
+  city: '',
+  postalCode: '',
+  country: '',
+}
+
+function profileValue(value: unknown): string {
+  if (typeof value === 'string') return value
+  if (Array.isArray(value) && typeof value[0] === 'string') return value[0]
+  return ''
+}
 
 type CatalogOption = {
   id: number
   name: string
   active: boolean
+}
+
+type CartApiResponse = {
+  items: Array<{
+    productId: number
+    quantity: number
+    product: {
+      id: number
+      name: string
+      price: number
+      stock?: number | null
+      stockLabel?: StockLabel | null
+    }
+    available: boolean
+  }>
 }
 
 function ProductsPage() {
@@ -53,6 +85,59 @@ function ProductsPage() {
   const [draftFilters, setDraftFilters] = useState<CatalogFilters>(emptyFilters)
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [cartItems, setCartItems] = useState<CartItem[]>([])
+  const [cartError, setCartError] = useState<string | null>(null)
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [deliveryDetails, setDeliveryDetails] = useState<DeliveryDetails>(emptyDeliveryDetails)
+  const [profileLoading, setProfileLoading] = useState(false)
+  const [profileError, setProfileError] = useState<string | null>(null)
+  const [checkoutError, setCheckoutError] = useState<string | null>(null)
+
+  const requestCart = useCallback(async (
+    method: string,
+    path: string,
+    body?: { productId?: number; quantity?: number },
+  ): Promise<boolean> => {
+    try {
+      await keycloak.updateToken(30)
+      if (!keycloak.token) throw new Error('Log in to use your saved cart.')
+      const response = await fetch(`${apiUrl}${path}`, {
+        method,
+        headers: {
+          Authorization: `Bearer ${keycloak.token}`,
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      })
+      if (!response.ok) {
+        const message = (await response.text()).trim()
+        throw new Error(message || `Cart request failed (${response.status})`)
+      }
+      if (response.status === 204) {
+        setCartItems([])
+      } else {
+        const cart = await response.json() as CartApiResponse
+        setCartItems(cart.items.map(({ productId, quantity, product, available }) => ({
+          product: {
+            id: productId,
+            categoryId: 0,
+            brandId: null,
+            name: product.name,
+            description: '',
+            price: product.price,
+            stock: product.stock,
+            stockLabel: product.stockLabel,
+          },
+          quantity,
+          available,
+        })))
+      }
+      setCartError(null)
+      return true
+    } catch (requestError) {
+      setCartError(requestError instanceof Error ? requestError.message : 'Cart request failed.')
+      return false
+    }
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -113,6 +198,11 @@ function ProductsPage() {
     void keycloak.init({ onLoad: 'check-sso', pkceMethod: 'S256', checkLoginIframe: false })
       .then(async (isAuthenticated) => {
         setAuthenticated(isAuthenticated)
+        if (isAuthenticated) {
+          await requestCart('GET', '/cart')
+        } else {
+          setCartItems([])
+        }
         try {
           await loadCatalogOptions()
         } catch (requestError) {
@@ -126,7 +216,7 @@ function ProductsPage() {
         setError('The Keycloak session could not be initialized')
         setLoading(false)
       })
-  }, [loadCatalogOptions, loadProducts])
+  }, [loadCatalogOptions, loadProducts, requestCart])
 
   const changePage = (requestedPage: number) => {
     if (requestedPage === page) return
@@ -151,6 +241,37 @@ function ProductsPage() {
 
   const login = () => void keycloak.login({ redirectUri: window.location.href })
   const logout = () => void keycloak.logout({ redirectUri: window.location.origin })
+  const processOrder = async () => {
+    if (!authenticated) {
+      void keycloak.login({ redirectUri: window.location.href })
+      return
+    }
+    setCheckoutOpen(true)
+    setProfileLoading(true)
+    setProfileError(null)
+    setCheckoutError(null)
+    try {
+      const profile = await keycloak.loadUserProfile()
+      const attributes = profile.attributes ?? {}
+      setDeliveryDetails({
+        recipient: [profile.firstName, profile.lastName].filter(Boolean).join(' '),
+        email: profile.email ?? '',
+        phone: profileValue(attributes.phone),
+        streetAddress: profileValue(attributes.streetAddress),
+        city: profileValue(attributes.city),
+        postalCode: profileValue(attributes.postalCode),
+        country: profileValue(attributes.country),
+      })
+    } catch (requestError) {
+      setProfileError(requestError instanceof Error ? requestError.message : 'Your Keycloak profile could not be loaded.')
+    } finally {
+      setProfileLoading(false)
+    }
+  }
+
+  const submitOrder = () => {
+    setCheckoutError('The order service is not connected yet. Your cart has been saved.')
+  }
   const username = keycloak.tokenParsed?.preferred_username ?? keycloak.tokenParsed?.name ?? keycloak.tokenParsed?.email
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
   const background = theme === 'dark' ? backgroundDark : backgroundLight
@@ -167,6 +288,20 @@ function ProductsPage() {
         theme={theme}
         onThemeChange={setTheme}
         cartItems={cartItems}
+        cartError={cartError}
+        onIncreaseCartItem={(productId) => void requestCart('POST', '/cart/items', { productId, quantity: 1 })}
+        onDecreaseCartItem={(productId) => {
+          const item = cartItems.find(({ product }) => product.id === productId)
+          if (!item) return
+          if (item.quantity <= 1) {
+            void requestCart('DELETE', `/cart/items/${productId}`)
+          } else {
+            void requestCart('PUT', `/cart/items/${productId}`, { quantity: item.quantity - 1 })
+          }
+        }}
+        onRemoveCartItem={(productId) => void requestCart('DELETE', `/cart/items/${productId}`)}
+        onClearCart={() => void requestCart('DELETE', '/cart')}
+        onProcessOrder={() => void processOrder()}
       />
       <section className="mx-auto w-full max-w-7xl py-10" aria-labelledby="catalog-title">
         <div className="mb-8">
@@ -273,17 +408,29 @@ function ProductsPage() {
           brandName={selectedProduct.brandId === null ? undefined : brandNames.get(selectedProduct.brandId)}
           onClose={() => setSelectedProduct(null)}
           onAddToCart={(quantity) => {
-            setCartItems((currentItems) => {
-              const existingItem = currentItems.find((item) => item.product.id === selectedProduct.id)
-              if (!existingItem) return [...currentItems, { product: selectedProduct, quantity }]
-              return currentItems.map((item) =>
-                item.product.id === selectedProduct.id
-                  ? { ...item, quantity: item.quantity + quantity }
-                  : item,
-              )
-            })
-            setSelectedProduct(null)
+            if (!authenticated) {
+              setCartError('Log in to save items between sessions.')
+              void keycloak.login({ redirectUri: window.location.href })
+              return
+            }
+            void requestCart('POST', '/cart/items', { productId: selectedProduct.id, quantity })
+              .then((succeeded) => {
+                if (succeeded) setSelectedProduct(null)
+              })
           }}
+        />
+      )}
+      {checkoutOpen && (
+        <CheckoutDialog
+          cartItems={cartItems}
+          deliveryDetails={deliveryDetails}
+          profileLoading={profileLoading}
+          profileError={profileError}
+          checkoutError={checkoutError}
+          submitting={false}
+          onDeliveryDetailsChange={setDeliveryDetails}
+          onSubmit={() => void submitOrder()}
+          onClose={() => setCheckoutOpen(false)}
         />
       )}
     </StorefrontLayout>

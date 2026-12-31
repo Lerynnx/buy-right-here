@@ -66,6 +66,13 @@ spring:
               filters:
                 - StripPrefix=1
 
+            - id: cart-service
+              uri: ${CART_SERVICE_URL:http://localhost:8086}
+              predicates:
+                - Path=/api/cart,/api/cart/**
+              filters:
+                - StripPrefix=1
+
 # --- Resilience4j: Circuit Breaker configuration ---
 resilience4j:
   circuitbreaker:

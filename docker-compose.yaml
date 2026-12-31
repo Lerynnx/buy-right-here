@@ -67,7 +67,7 @@ services:
       - ecommerce-net
 
   # ---------------------------------------------------
-  # Redis (rate limiting of the Gateway)
+  # Redis (Gateway rate limiting and cart storage)
   # ---------------------------------------------------
   redis:
     image: redis:7-alpine
@@ -169,6 +169,7 @@ services:
       - ./api-gateway/logs:/var/log/buy-right-here/api-gateway:ro
       - ./product-service/logs:/var/log/buy-right-here/product-service:ro
       - ./inventory-service/logs:/var/log/buy-right-here/inventory-service:ro
+      - ./cart-service/logs:/var/log/buy-right-here/cart-service:ro
       - alloy-data:/var/lib/alloy/data
     depends_on:
       - loki
@@ -214,6 +215,7 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       PRODUCT_SERVICE_URL: http://product-service:8084
       INVENTORY_SERVICE_URL: http://inventory-service:8085
+      CART_SERVICE_URL: http://cart-service:8086
       MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
       LOG_FILE: /app/logs/api-gateway.log
     volumes:
@@ -225,6 +227,7 @@ services:
       - redis
       - product-service
       - inventory-service
+      - cart-service
       - zipkin
     networks:
       - ecommerce-net
@@ -368,13 +371,31 @@ services:
         condition: service_healthy
       zipkin:
         condition: service_started
-  #
-  # cart-service:
-  #   build:
-  #     context: ./cart-service
-  #   environment:
-  #     SPRING_DATA_REDIS_HOST: redis
-  #   depends_on:
-  #     - redis
-  #   networks:
-  #     - ecommerce-net
+  cart-service:
+    build:
+      context: ./cart-service
+      dockerfile: Dockerfile
+    container_name: cart-service
+    restart: unless-stopped
+    ports:
+      - "8087:8086"
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8081/realms/buy-right-here
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/buy-right-here/protocol/openid-connect/certs
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      PRODUCT_SERVICE_URL: http://product-service:8084
+      CART_TTL: 30d
+      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
+      LOG_FILE: /app/logs/cart-service.log
+    volumes:
+      - ./cart-service/logs:/app/logs
+    depends_on:
+      redis:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+      zipkin:
+        condition: service_started
+    networks:
+      - ecommerce-net

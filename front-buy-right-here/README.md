@@ -15,6 +15,18 @@ accesible desde el navegador en `http://localhost:8081`.
 Para desarrollo local, `pnpm dev` mantiene el mismo contrato: Vite proxifica `/api`
 hacia `http://localhost:8080`.
 
+## Checkout
+
+El desplegable del carrito usa la API protegida del `cart-service`: `GET /api/cart`,
+`POST /api/cart/items`, `PUT /api/cart/items/{productId}`, `DELETE
+/api/cart/items/{productId}` y `DELETE /api/cart`. Cada petición requiere el token de
+Keycloak. Las cantidades se guardan por sujeto del token en Redis con TTL deslizante de
+30 días por defecto; los datos de producto se consultan de nuevo al mostrar el carrito.
+Los carritos anónimos no están habilitados.
+
+El botón **Process order** sigue preparando el resumen y los datos de entrega; **Checkout**
+queda pendiente de la implementación de `order-service` y no vacía el carrito.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

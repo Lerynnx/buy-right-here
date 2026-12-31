@@ -10,6 +10,12 @@ type SiteHeaderProps = {
   theme: Theme
   onThemeChange: (theme: Theme) => void
   cartItems?: CartItem[]
+  onIncreaseCartItem?: (productId: number) => void
+  onDecreaseCartItem?: (productId: number) => void
+  onRemoveCartItem?: (productId: number) => void
+  onClearCart?: () => void
+  onProcessOrder?: () => void
+  cartError?: string | null
 }
 
 function SiteHeader({
@@ -20,6 +26,12 @@ function SiteHeader({
   theme,
   onThemeChange,
   cartItems = [],
+  onIncreaseCartItem,
+  onDecreaseCartItem,
+  onRemoveCartItem,
+  onClearCart,
+  onProcessOrder,
+  cartError,
 }: Readonly<SiteHeaderProps>) {
   const cartQuantity = cartItems.reduce((total, item) => total + item.quantity, 0)
   const cartTotal = cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0)
@@ -55,34 +67,77 @@ function SiteHeader({
               <span className="badge badge-primary badge-sm absolute right-0 top-0">{cartQuantity}</span>
             )}
           </summary>
-          <div className="card card-sm dropdown-content z-10 mt-3 w-72 bg-base-100 shadow">
+          <div className="card card-sm dropdown-content z-10 mt-3 w-80 bg-base-100 shadow">
             <div className="card-body">
               <span className="text-lg font-bold">Shopping cart</span>
               {cartItems.length === 0 ? (
                 <>
                   <span className="text-base-content/70">Your cart is empty.</span>
+                  {!authenticated && <span className="text-sm text-base-content/60">Log in to save items between sessions.</span>}
+                  {cartError && <span className="text-sm text-error" role="alert">{cartError}</span>}
                   <div className="card-actions">
                     <a className="btn btn-primary btn-block" href="/products">Browse products</a>
                   </div>
                 </>
               ) : (
                 <>
+                  {cartError && <span className="text-sm text-error" role="alert">{cartError}</span>}
                   <ul className="max-h-64 space-y-3 overflow-y-auto">
-                    {cartItems.map(({ product, quantity }) => (
-                      <li key={product.id} className="flex items-start justify-between gap-3 text-sm">
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium">{product.name}</span>
-                          <span className="text-base-content/60">{quantity} × {product.price.toFixed(2)} €</span>
-                        </span>
-                        <span className="shrink-0 font-semibold">
-                          {(quantity * product.price).toFixed(2)} €
-                        </span>
+                    {cartItems.map(({ product, quantity, available }) => (
+                      <li key={product.id} className="border-b border-base-content/10 pb-3 text-sm last:border-0">
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium">{product.name}</span>
+                            <span className="text-base-content/60">{product.price.toFixed(2)} € each</span>
+                            {available === false && <span className="block text-warning">Stock may be insufficient</span>}
+                          </span>
+                          <span className="shrink-0 font-semibold">
+                            {(quantity * product.price).toFixed(2)} €
+                          </span>
+                        </div>
+                        <div className="mt-2 flex items-center gap-2">
+                          <button
+                            className="btn btn-square btn-xs"
+                            type="button"
+                            aria-label={`Decrease ${product.name} quantity`}
+                            disabled={!authenticated}
+                            onClick={() => onDecreaseCartItem?.(product.id)}
+                          >
+                            −
+                          </button>
+                          <span className="min-w-5 text-center" aria-label={`Quantity: ${quantity}`}>{quantity}</span>
+                          <button
+                            className="btn btn-square btn-xs"
+                            type="button"
+                            aria-label={`Increase ${product.name} quantity`}
+                            disabled={!authenticated}
+                            onClick={() => onIncreaseCartItem?.(product.id)}
+                          >
+                            +
+                          </button>
+                          <button
+                            className="btn btn-ghost btn-xs ml-auto text-error"
+                            type="button"
+                            disabled={!authenticated}
+                            onClick={() => onRemoveCartItem?.(product.id)}
+                          >
+                            Remove
+                          </button>
+                        </div>
                       </li>
                     ))}
                   </ul>
-                  <div className="flex justify-between border-t border-base-content/10 pt-3 font-bold">
-                    <span>Total</span>
-                    <span>{cartTotal.toFixed(2)} €</span>
+                  <div className="flex items-center justify-between border-t border-base-content/10 pt-3">
+                    <span className="font-bold">Subtotal</span>
+                    <span className="font-bold">{cartTotal.toFixed(2)} €</span>
+                  </div>
+                  <div className="card-actions">
+                    <button className="btn btn-ghost btn-sm" type="button" disabled={!authenticated} onClick={onClearCart}>
+                      Clear cart
+                    </button>
+                    <button className="btn btn-primary btn-sm flex-1" type="button" onClick={onProcessOrder}>
+                      Process order
+                    </button>
                   </div>
                 </>
               )}

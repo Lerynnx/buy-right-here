@@ -102,7 +102,12 @@
       "attributes": {
         "post_login_redirect_uri": [
           "http://localhost:3000/index.html"
-        ]
+        ],
+        "phone": ["+34 600 111 222"],
+        "streetAddress": ["Calle Mayor 10"],
+        "city": ["Madrid"],
+        "postalCode": ["28013"],
+        "country": ["Spain"]
       },
       "credentials": [
         {
@@ -126,7 +131,12 @@
       "attributes": {
         "post_login_redirect_uri": [
           "http://localhost:3000/index.html"
-        ]
+        ],
+        "phone": ["+34 600 333 444"],
+        "streetAddress": ["Avenida Diagonal 20"],
+        "city": ["Barcelona"],
+        "postalCode": ["08019"],
+        "country": ["Spain"]
       },
       "credentials": [
         {

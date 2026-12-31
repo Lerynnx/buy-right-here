@@ -3,6 +3,7 @@ loki.source.file "application_logs" {
     { "__path__" = "/var/log/buy-right-here/api-gateway/*.log", "service" = "api-gateway" },
     { "__path__" = "/var/log/buy-right-here/product-service/*.log", "service" = "product-service" },
     { "__path__" = "/var/log/buy-right-here/inventory-service/*.log", "service" = "inventory-service" },
+    { "__path__" = "/var/log/buy-right-here/cart-service/*.log", "service" = "cart-service" },
   ]
   forward_to = [loki.process.application_logs.receiver]
 
