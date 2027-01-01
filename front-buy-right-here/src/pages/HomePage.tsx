@@ -7,6 +7,7 @@ import heroLight from '../assets/heroLight.webp'
 import HeroBanner from '../components/HeroBanner'
 import SiteHeader from '../components/SiteHeader'
 import StorefrontLayout from '../layouts/StorefrontLayout'
+import { openKeycloakProfile } from '../keycloakProfile'
 import { getInitialTheme, saveTheme, type Theme } from '../theme'
 
 const keycloak = new Keycloak({
@@ -56,6 +57,7 @@ function HomePage() {
         username={username}
         onLogin={login}
         onLogout={logout}
+        onEditProfile={() => openKeycloakProfile(keycloak)}
         theme={theme}
         onThemeChange={setTheme}
       />

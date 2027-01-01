@@ -27,10 +27,14 @@ Los carritos anónimos no están habilitados.
 El botón **Process order** sigue preparando el resumen y los datos de entrega; **Checkout**
 queda pendiente de la implementación de `order-service` y no vacía el carrito.
 Los datos de contacto y dirección se leen de los atributos del perfil de Keycloak incluidos
-en el token. El export del realm configura los mappers del cliente `frontend`; para realms
-ya existentes, hay que añadir esos mappers al cliente desde la consola de administración
-de Keycloak, ya que la importación inicial no actualiza un realm existente. Los cambios al
-perfil se reflejarán en un token nuevo.
+en el token. Al pulsar el avatar o el nombre del usuario se abre la sección **Personal info**
+de la consola de cuenta de Keycloak, donde se pueden editar nombre, email, teléfono y dirección.
+Keycloak no ofrece edición ni almacenamiento de foto de perfil de forma nativa.
+
+El export del realm define el perfil editable y los mappers del cliente `frontend`. Para realms
+ya existentes, la importación inicial no aplica cambios: configura los atributos de usuario en
+`Realm Settings > User Profile` y añade los mappers al cliente `frontend` desde la consola de
+administración. Los cambios al perfil se reflejarán en un token nuevo.
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 

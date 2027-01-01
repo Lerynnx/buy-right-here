@@ -7,6 +7,7 @@ type SiteHeaderProps = {
   username?: string
   onLogin: () => void
   onLogout: () => void
+  onEditProfile: () => void
   theme: Theme
   onThemeChange: (theme: Theme) => void
   cartItems?: CartItem[]
@@ -23,6 +24,7 @@ function SiteHeader({
   username,
   onLogin,
   onLogout,
+  onEditProfile,
   theme,
   onThemeChange,
   cartItems = [],
@@ -197,7 +199,12 @@ function SiteHeader({
         </label>
         {authenticated ? (
           <>
-            <div className="flex items-center gap-2 text-sm font-bold text-base-content">
+            <button
+              className="btn btn-ghost btn-sm h-auto min-h-0 gap-2 p-0 text-sm font-bold text-base-content"
+              type="button"
+              aria-label={`Edit profile for ${username ?? 'user'}`}
+              onClick={onEditProfile}
+            >
               <div className="avatar">
                 <div className="mask mask-squircle w-9">
                   <img
@@ -207,7 +214,7 @@ function SiteHeader({
                 </div>
               </div>
               <span className="hidden md:inline">{username}</span>
-            </div>
+            </button>
             <button className="btn btn-outline btn-sm" onClick={onLogout}>Log out</button>
           </>
         ) : (

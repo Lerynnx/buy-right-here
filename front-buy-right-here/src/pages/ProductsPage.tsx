@@ -8,6 +8,7 @@ import ProductDetailsDialog from '../components/ProductDetailsDialog'
 import CheckoutDialog, { type DeliveryDetails } from '../components/CheckoutDialog'
 import SiteHeader from '../components/SiteHeader'
 import StorefrontLayout from '../layouts/StorefrontLayout'
+import { openKeycloakProfile } from '../keycloakProfile'
 import { getInitialTheme, saveTheme, type Theme } from '../theme'
 import type { StockLabel } from '../types/StockLabel'
 
@@ -281,6 +282,7 @@ function ProductsPage() {
         username={username}
         onLogin={login}
         onLogout={logout}
+        onEditProfile={() => openKeycloakProfile(keycloak)}
         theme={theme}
         onThemeChange={setTheme}
         cartItems={cartItems}
