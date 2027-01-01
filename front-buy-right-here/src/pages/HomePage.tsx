@@ -9,6 +9,7 @@ import SiteHeader from '../components/SiteHeader'
 import StorefrontLayout from '../layouts/StorefrontLayout'
 import { openKeycloakProfile } from '../keycloakProfile'
 import { getInitialTheme, saveTheme, type Theme } from '../theme'
+import { useCart } from '../useCart'
 
 const keycloak = new Keycloak({
   url: import.meta.env.VITE_KEYCLOAK_URL ?? 'http://localhost:8081',
@@ -19,6 +20,7 @@ const keycloak = new Keycloak({
 function HomePage() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [authenticated, setAuthenticated] = useState(false)
+  const { cartItems, cartError, requestCart } = useCart(keycloak)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -28,13 +30,14 @@ function HomePage() {
   useEffect(() => {
     void keycloak
       .init({ onLoad: 'check-sso', pkceMethod: 'S256', checkLoginIframe: false })
-      .then((isAuthenticated) => {
+      .then(async (isAuthenticated) => {
         setAuthenticated(isAuthenticated)
+        if (isAuthenticated) await requestCart('GET', '/cart')
       })
       .catch(() => {
         setAuthenticated(false)
       })
-  }, [])
+  }, [requestCart])
 
   const username =
     keycloak.tokenParsed?.preferred_username ??
@@ -60,6 +63,20 @@ function HomePage() {
         onEditProfile={() => openKeycloakProfile(keycloak)}
         theme={theme}
         onThemeChange={setTheme}
+        cartItems={cartItems}
+        cartError={cartError}
+        onIncreaseCartItem={(productId) => void requestCart('POST', '/cart/items', { productId, quantity: 1 })}
+        onDecreaseCartItem={(productId) => {
+          const item = cartItems.find(({ product }) => product.id === productId)
+          if (!item) return
+          if (item.quantity <= 1) {
+            void requestCart('DELETE', `/cart/items/${productId}`)
+          } else {
+            void requestCart('PUT', `/cart/items/${productId}`, { quantity: item.quantity - 1 })
+          }
+        }}
+        onRemoveCartItem={(productId) => void requestCart('DELETE', `/cart/items/${productId}`)}
+        onClearCart={() => void requestCart('DELETE', '/cart')}
       />
       <HeroBanner backgroundImage={heroBackground} />
     </StorefrontLayout>

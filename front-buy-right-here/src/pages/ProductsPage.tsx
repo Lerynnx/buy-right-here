@@ -3,14 +3,14 @@ import Keycloak from 'keycloak-js'
 import backgroundDark from '../assets/backgroundDark.webp'
 import backgroundLight from '../assets/backgroundLight.webp'
 import Pagination from '../components/Pagination'
-import ProductCard, { ProductCardSkeleton, type CartItem, type Product } from '../components/ProductCard'
+import ProductCard, { ProductCardSkeleton, type Product } from '../components/ProductCard'
 import ProductDetailsDialog from '../components/ProductDetailsDialog'
 import CheckoutDialog, { type DeliveryDetails } from '../components/CheckoutDialog'
 import SiteHeader from '../components/SiteHeader'
 import StorefrontLayout from '../layouts/StorefrontLayout'
 import { openKeycloakProfile } from '../keycloakProfile'
 import { getInitialTheme, saveTheme, type Theme } from '../theme'
-import type { StockLabel } from '../types/StockLabel'
+import { useCart } from '../useCart'
 
 type CatalogFilters = {
   categoryId: string
@@ -57,21 +57,6 @@ type CatalogOption = {
   active: boolean
 }
 
-type CartApiResponse = {
-  items: Array<{
-    productId: number
-    quantity: number
-    product: {
-      id: number
-      name: string
-      price: number
-      stock?: number | null
-      stockLabel?: StockLabel | null
-    }
-    available: boolean
-  }>
-}
-
 function ProductsPage() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [products, setProducts] = useState<Product[]>([])
@@ -85,59 +70,11 @@ function ProductsPage() {
   const [filters, setFilters] = useState<CatalogFilters>(emptyFilters)
   const [draftFilters, setDraftFilters] = useState<CatalogFilters>(emptyFilters)
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
-  const [cartItems, setCartItems] = useState<CartItem[]>([])
-  const [cartError, setCartError] = useState<string | null>(null)
+  const { cartItems, cartError, requestCart, setCartError } = useCart(keycloak)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [deliveryDetails, setDeliveryDetails] = useState<DeliveryDetails>(emptyDeliveryDetails)
   const [profileError, setProfileError] = useState<string | null>(null)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
-
-  const requestCart = useCallback(async (
-    method: string,
-    path: string,
-    body?: { productId?: number; quantity?: number },
-  ): Promise<boolean> => {
-    try {
-      await keycloak.updateToken(30)
-      if (!keycloak.token) throw new Error('Log in to use your saved cart.')
-      const response = await fetch(`${apiUrl}${path}`, {
-        method,
-        headers: {
-          Authorization: `Bearer ${keycloak.token}`,
-          ...(body ? { 'Content-Type': 'application/json' } : {}),
-        },
-        ...(body ? { body: JSON.stringify(body) } : {}),
-      })
-      if (!response.ok) {
-        const message = (await response.text()).trim()
-        throw new Error(message || `Cart request failed (${response.status})`)
-      }
-      if (response.status === 204) {
-        setCartItems([])
-      } else {
-        const cart = await response.json() as CartApiResponse
-        setCartItems(cart.items.map(({ productId, quantity, product, available }) => ({
-          product: {
-            id: productId,
-            categoryId: 0,
-            brandId: null,
-            name: product.name,
-            description: '',
-            price: product.price,
-            stock: product.stock,
-            stockLabel: product.stockLabel,
-          },
-          quantity,
-          available,
-        })))
-      }
-      setCartError(null)
-      return true
-    } catch (requestError) {
-      setCartError(requestError instanceof Error ? requestError.message : 'Cart request failed.')
-      return false
-    }
-  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -200,8 +137,6 @@ function ProductsPage() {
         setAuthenticated(isAuthenticated)
         if (isAuthenticated) {
           await requestCart('GET', '/cart')
-        } else {
-          setCartItems([])
         }
         try {
           await loadCatalogOptions()
