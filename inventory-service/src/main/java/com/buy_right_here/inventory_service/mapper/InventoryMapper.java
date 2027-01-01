@@ -16,6 +16,7 @@ public interface InventoryMapper {
 
     @Mapping(target = "id", source = "id", qualifiedByName = "zeroAsNull")
     @Mapping(target = "active", source = "isActive")
+    @Mapping(target = "version", ignore = true)
     Inventory toEntity(InventoryDTO dto);
 
     @Named("nullableId")

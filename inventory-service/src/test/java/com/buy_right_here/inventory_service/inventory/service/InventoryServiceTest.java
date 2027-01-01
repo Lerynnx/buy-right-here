@@ -9,8 +9,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.Optional;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -59,21 +57,23 @@ class InventoryServiceTest {
     }
 
     @Test
-    void createResetsIdActivatesInventoryAndPublishesLabel() {
+    void createResetsIdPreservesActiveFlagAndPublishesLabel() {
         InventoryDTO input = dto(99, 7, 3, false);
         Inventory entity = inventory(99L, 3, false);
-        Inventory saved = inventory(10L, 3, true);
-        InventoryDTO expected = dto(10, 7, 3, true);
+        entity.setVersion(null);
+        Inventory saved = inventory(10L, 3, false);
+        InventoryDTO expected = dto(10, 7, 3, false);
         when(inventoryMapper.toEntity(input)).thenReturn(entity);
         when(inventoryRepository.save(entity)).thenReturn(Mono.just(saved));
         when(inventoryMapper.toDto(saved)).thenReturn(expected);
+        when(labelPublisher.publish(7L, StockLabel.LAST_UNITS, 1L)).thenReturn(Mono.empty());
 
         InventoryDTO result = inventoryService.create(input).block();
 
         assertEquals(expected, result);
         assertNull(entity.getId());
-        assertTrue(entity.isActive());
-        verify(labelPublisher).publish(7L, StockLabel.LAST_UNITS);
+        assertFalse(entity.isActive());
+        verify(labelPublisher).publish(7L, StockLabel.LAST_UNITS, 1L);
     }
 
     @Test
@@ -84,10 +84,11 @@ class InventoryServiceTest {
         when(inventoryMapper.toEntity(input)).thenReturn(entity);
         when(inventoryRepository.save(entity)).thenReturn(Mono.just(saved));
         when(inventoryMapper.toDto(saved)).thenReturn(dto(10, 7, 0, true));
+        when(labelPublisher.publish(7L, StockLabel.SOLD_OUT, 1L)).thenReturn(Mono.empty());
 
         inventoryService.create(input).block();
 
-        verify(labelPublisher).publish(7L, StockLabel.SOLD_OUT);
+        verify(labelPublisher).publish(7L, StockLabel.SOLD_OUT, 1L);
     }
 
     @Test
@@ -105,12 +106,16 @@ class InventoryServiceTest {
         InventoryDTO input = dto(0, 7, 20, true);
         InventoryDTO expected = dto(10, 7, 20, true);
         when(inventoryRepository.findByProductIdAndActiveTrue(7L)).thenReturn(Mono.just(current));
-        when(inventoryRepository.save(current)).thenReturn(Mono.just(current));
+        when(inventoryRepository.save(current)).thenAnswer(invocation -> {
+            current.setVersion(current.getVersion() + 1);
+            return Mono.just(current);
+        });
         when(inventoryMapper.toDto(current)).thenReturn(expected);
+        when(labelPublisher.publish(7L, StockLabel.LAST_UNITS, 2L)).thenReturn(Mono.empty());
 
         assertEquals(expected, inventoryService.update(7L, input).block());
 
-        verify(labelPublisher).publish(7L, StockLabel.LAST_UNITS);
+        verify(labelPublisher).publish(7L, StockLabel.LAST_UNITS, 2L);
         assertEquals(20, current.getStock());
     }
 
@@ -120,12 +125,16 @@ class InventoryServiceTest {
         InventoryDTO input = dto(0, 7, 100, true);
         InventoryDTO expected = dto(10, 7, 100, true);
         when(inventoryRepository.findByProductIdAndActiveTrue(7L)).thenReturn(Mono.just(current));
-        when(inventoryRepository.save(current)).thenReturn(Mono.just(current));
+        when(inventoryRepository.save(current)).thenAnswer(invocation -> {
+            current.setVersion(current.getVersion() + 1);
+            return Mono.just(current);
+        });
         when(inventoryMapper.toDto(current)).thenReturn(expected);
+        when(labelPublisher.publish(7L, StockLabel.LOW_STOCK, 2L)).thenReturn(Mono.empty());
 
         assertEquals(expected, inventoryService.update(7L, input).block());
 
-        verify(labelPublisher).publish(7L, StockLabel.LOW_STOCK);
+        verify(labelPublisher).publish(7L, StockLabel.LOW_STOCK, 2L);
         assertEquals(100, current.getStock());
     }
 
@@ -135,12 +144,16 @@ class InventoryServiceTest {
         InventoryDTO input = dto(0, 7, 101, true);
         InventoryDTO expected = dto(10, 7, 101, true);
         when(inventoryRepository.findByProductIdAndActiveTrue(7L)).thenReturn(Mono.just(current));
-        when(inventoryRepository.save(current)).thenReturn(Mono.just(current));
+        when(inventoryRepository.save(current)).thenAnswer(invocation -> {
+            current.setVersion(current.getVersion() + 1);
+            return Mono.just(current);
+        });
         when(inventoryMapper.toDto(current)).thenReturn(expected);
+        when(labelPublisher.publish(7L, StockLabel.IN_STOCK, 2L)).thenReturn(Mono.empty());
 
         assertEquals(expected, inventoryService.update(7L, input).block());
 
-        verify(labelPublisher).publish(7L, StockLabel.IN_STOCK);
+        verify(labelPublisher).publish(7L, StockLabel.IN_STOCK, 2L);
         assertEquals(101, current.getStock());
     }
 
@@ -157,7 +170,9 @@ class InventoryServiceTest {
     }
 
     private static Inventory inventory(Long id, int stock, boolean active) {
-        return new Inventory(id, 7L, stock, active);
+        Inventory inventory = new Inventory(id, 7L, stock, active);
+        inventory.setVersion(1L);
+        return inventory;
     }
 
     private static InventoryDTO dto(long id, long productId, int stock, boolean active) {

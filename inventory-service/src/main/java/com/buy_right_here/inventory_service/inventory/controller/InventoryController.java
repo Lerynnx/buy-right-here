@@ -99,8 +99,6 @@ public class InventoryController {
             return Mono.just(ResponseEntity.<Void>badRequest().build());
         }
         return inventoryService.deleteLogically(productId)
-                .map(deleted -> deleted
-                        ? ResponseEntity.<Void>noContent().build()
-                        : ResponseEntity.<Void>notFound().build());
+                .thenReturn(ResponseEntity.<Void>noContent().build());
     }
 }

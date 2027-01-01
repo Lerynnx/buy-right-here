@@ -13,7 +13,6 @@ import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.UUID;
-import java.util.stream.IntStream;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -35,6 +34,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.buy_right_here.product_service.inventory.client.InventoryApiClient;
 import com.buy_right_here.product_service.inventory.dto.InventoryDTO;
+import com.buy_right_here.product_service.messaging.InventorySyncOutboxDispatcher;
 import com.buy_right_here.product_service.messaging.ImportExportNotificationPublisher;
 import com.buy_right_here.product_service.config.ApplicationConstants;
 import com.buy_right_here.product_service.product.dto.ExportStartResponse;
@@ -55,6 +55,8 @@ public class ImportExportProductService {
     private final ImportExportNotificationPublisher notificationPublisher;
     private final ProductRepository productRepository;
     private final InventoryApiClient inventoryApiClient;
+    private final ProductInventorySyncService inventorySyncService;
+    private final InventorySyncOutboxDispatcher inventorySyncOutboxDispatcher;
     private final ObjectMapper objectMapper;
     private final MeterRegistry meterRegistry;
     private final Executor exportTaskExecutor;
@@ -62,12 +64,13 @@ public class ImportExportProductService {
     private final Path exportDirectory;
     private final int pageSize;
     private final int importBatchSize;
-    private final String inventoryBatchPath;
 
     public ImportExportProductService(
             ImportExportNotificationPublisher notificationPublisher,
             ProductRepository productRepository,
             InventoryApiClient inventoryApiClient,
+            ProductInventorySyncService inventorySyncService,
+            InventorySyncOutboxDispatcher inventorySyncOutboxDispatcher,
             ObjectMapper objectMapper,
             MeterRegistry meterRegistry,
             @Qualifier(ApplicationConstants.EXPORT_TASK_EXECUTOR) Executor exportTaskExecutor,
@@ -75,12 +78,12 @@ public class ImportExportProductService {
             @Value("${app.export.directory}") String exportDirectory,
             @Value("${app.export.page-size}") int pageSize,
             @Value("${app.inventory.import-batch-size:"
-                    + ApplicationConstants.DEFAULT_IMPORT_BATCH_SIZE + "}") int importBatchSize,
-            @Value("${app.inventory.batch-path:" + ApplicationConstants.INVENTORY_BATCH_PATH
-                    + "}") String inventoryBatchPath) {
+                    + ApplicationConstants.DEFAULT_IMPORT_BATCH_SIZE + "}") int importBatchSize) {
         this.notificationPublisher = notificationPublisher;
         this.productRepository = productRepository;
         this.inventoryApiClient = inventoryApiClient;
+        this.inventorySyncService = inventorySyncService;
+        this.inventorySyncOutboxDispatcher = inventorySyncOutboxDispatcher;
         this.objectMapper = objectMapper;
         this.meterRegistry = meterRegistry;
         this.exportTaskExecutor = exportTaskExecutor;
@@ -91,7 +94,6 @@ public class ImportExportProductService {
             throw new IllegalArgumentException("Import batch size must be greater than zero");
         }
         this.importBatchSize = importBatchSize;
-        this.inventoryBatchPath = inventoryBatchPath;
     }
 
     public ExportStartResponse startExport(String userId) {
@@ -145,7 +147,7 @@ public class ImportExportProductService {
     private void executeImport(String operationId, String userId, String fileName, byte[] content) {
         Timer.Sample sample = Timer.start(meterRegistry);
         try {
-            importCsv(content);
+            importCsv(operationId, content);
             meterRegistry.counter(ApplicationConstants.COMPLETED_METRIC,
                     ApplicationConstants.METRIC_OPERATION_TAG, ApplicationConstants.IMPORT_OPERATION).increment();
             notificationPublisher.publish(operationId, userId, ApplicationConstants.IMPORT_OPERATION,
@@ -164,7 +166,7 @@ public class ImportExportProductService {
         }
     }
 
-    private void importCsv(byte[] content) throws IOException {
+    private void importCsv(String operationId, byte[] content) throws IOException {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                 new ByteArrayInputStream(content), StandardCharsets.UTF_8))) {
             String header = reader.readLine();
@@ -172,7 +174,7 @@ public class ImportExportProductService {
                 throw new IllegalArgumentException("Invalid product import CSV header");
             }
 
-            List<ImportRecord> batch = new ArrayList<>(importBatchSize);
+            List<ImportRecord> records = new ArrayList<>();
             String line;
             int rowNumber = 1;
             while ((line = reader.readLine()) != null) {
@@ -181,18 +183,12 @@ public class ImportExportProductService {
                     continue;
                 }
                 try {
-                    batch.add(parseImportRecord(parseCsvLine(line)));
+                    records.add(parseImportRecord(parseCsvLine(line)));
                 } catch (RuntimeException exception) {
                     throw new IllegalArgumentException("Invalid CSV row " + rowNumber, exception);
                 }
-                if (batch.size() == importBatchSize) {
-                    processImportBatch(batch);
-                    batch.clear();
-                }
             }
-            if (!batch.isEmpty()) {
-                processImportBatch(batch);
-            }
+            enqueueAndDispatchInventorySync(operationId, records);
         }
     }
 
@@ -218,19 +214,20 @@ public class ImportExportProductService {
         return new ImportRecord(product, Integer.parseInt(columns.get(13)));
     }
 
-    private void processImportBatch(List<ImportRecord> records) {
-        meterRegistry.summary(ApplicationConstants.BATCH_SIZE_METRIC).record(records.size());
-        LOGGER.debug("Processing product import batch with {} records", records.size());
+    private void enqueueAndDispatchInventorySync(String operationId, List<ImportRecord> records) {
         List<Product> products = records.stream().map(ImportRecord::product).toList();
-        List<Product> savedProducts = productRepository.saveAll(products);
-        List<InventoryDTO> inventories = new ArrayList<>(savedProducts.size());
-        IntStream.range(0, savedProducts.size()).forEach(index -> {
-            Product product = savedProducts.get(index);
-            inventories.add(new InventoryDTO(0, product.getId(),
-                    records.get(index).stock(), product.isActive()));
-        });
-        if (!inventories.isEmpty()) {
-            inventoryApiClient.createOrUpdateInventories(inventories, inventoryBatchPath);
+        List<Integer> stocks = records.stream().map(ImportRecord::stock).toList();
+        int batchCount = (products.size() + importBatchSize - 1) / importBatchSize;
+        for (int batch = 0; batch < batchCount; batch++) {
+            int start = batch * importBatchSize;
+            meterRegistry.summary(ApplicationConstants.BATCH_SIZE_METRIC)
+                    .record(Math.min(importBatchSize, products.size() - start));
+        }
+        LOGGER.debug("Queueing {} products for inventory synchronization", products.size());
+        List<String> idempotencyKeys = inventorySyncService.enqueueImportedBatches(
+                operationId, products, stocks, importBatchSize);
+        for (String idempotencyKey : idempotencyKeys) {
+            inventorySyncOutboxDispatcher.dispatchByIdempotencyKey(idempotencyKey);
         }
     }
 

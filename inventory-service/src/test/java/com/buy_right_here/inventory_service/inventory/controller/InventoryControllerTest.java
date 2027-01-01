@@ -68,9 +68,9 @@ class InventoryControllerTest {
     }
 
     @Test
-    void returnsNotFoundWhenDeleteTargetDoesNotExist() {
+    void returnsNoContentWhenDeleteTargetDoesNotExist() {
         when(inventoryService.deleteLogically(7)).thenReturn(reactor.core.publisher.Mono.just(false));
 
-        assertEquals(HttpStatus.NOT_FOUND, controller.delete(7).block().getStatusCode());
+        assertEquals(HttpStatus.NO_CONTENT, controller.delete(7).block().getStatusCode());
     }
 }

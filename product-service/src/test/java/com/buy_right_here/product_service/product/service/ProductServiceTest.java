@@ -24,6 +24,7 @@ class ProductServiceTest {
 
     private ProductRepository productRepository;
     private InventoryApiClient inventoryApiClient;
+    private ProductInventorySyncService inventorySyncService;
     private ProductMapper productMapper;
     private ProductService productService;
 
@@ -31,10 +32,12 @@ class ProductServiceTest {
     void setUp() {
         productRepository = mock(ProductRepository.class);
         inventoryApiClient = mock(InventoryApiClient.class);
+        inventorySyncService = mock(ProductInventorySyncService.class);
         productMapper = mock(ProductMapper.class);
         productService = new ProductService(
                 productRepository,
                 inventoryApiClient,
+                inventorySyncService,
                 productMapper,
                 new SimpleMeterRegistry());
     }
@@ -68,21 +71,20 @@ class ProductServiceTest {
 
     @Test
     void deletesProductAndItsInventoryWhenProductExists() {
-        when(productRepository.existsById(1L)).thenReturn(true);
+        when(inventorySyncService.deleteProductAndQueueInventory(1L)).thenReturn(true);
 
         assertEquals(true, productService.deleteProduct(1L));
 
-        verify(productRepository).deleteById(1L);
-        verify(inventoryApiClient).deleteInventory(1L);
+        verify(inventorySyncService).deleteProductAndQueueInventory(1L);
     }
 
     @Test
     void doesNotDeleteInventoryWhenProductDoesNotExist() {
-        when(productRepository.existsById(99L)).thenReturn(false);
+        when(inventorySyncService.deleteProductAndQueueInventory(99L)).thenReturn(false);
 
         assertEquals(false, productService.deleteProduct(99L));
 
-        verify(productRepository, never()).deleteById(99L);
+        verify(inventorySyncService).deleteProductAndQueueInventory(99L);
         verify(inventoryApiClient, never()).deleteInventory(99L);
     }
 }

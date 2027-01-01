@@ -59,10 +59,11 @@ public class InventoryService {
     public Mono<InventoryDTO> create(InventoryDTO dto) {
         Inventory inventory = inventoryMapper.toEntity(dto);
         inventory.setId(null);
-        inventory.setActive(true);
+        inventory.setActive(dto.isActive());
         return inventoryRepository.save(inventory)
+                .flatMap(saved -> publishLabelIfChanged(null, saved)
+                        .thenReturn(saved))
                 .doOnNext(saved -> {
-                    publishLabelIfChanged(null, saved);
                     LOGGER.info("Inventory for product {} was created", saved.getProductId());
                 })
                 .map(inventoryMapper::toDto);
@@ -74,10 +75,11 @@ public class InventoryService {
                 .flatMap(current -> {
                     StockLabel oldLabel = stockLabel(current.getStock());
                     current.setStock(dto.stock());
-                    current.setActive(true);
+                    current.setActive(dto.isActive());
                     return inventoryRepository.save(current)
+                            .flatMap(saved -> publishLabelIfChanged(oldLabel, saved)
+                                    .thenReturn(saved))
                             .doOnNext(saved -> {
-                                publishLabelIfChanged(oldLabel, saved);
                                 LOGGER.info("Inventory for product {} was updated", productId);
                             })
                             .map(inventoryMapper::toDto);
@@ -96,9 +98,9 @@ public class InventoryService {
                         .flatMap(current -> {
                             StockLabel oldLabel = current.isActive() ? stockLabel(current.getStock()) : null;
                             current.setStock(dto.stock());
-                            current.setActive(true);
+                            current.setActive(dto.isActive());
                             return inventoryRepository.save(current)
-                                    .doOnNext(saved -> publishLabelIfChanged(oldLabel, saved))
+                                    .flatMap(saved -> publishLabelIfChanged(oldLabel, saved))
                                     .then();
                         })
                         .switchIfEmpty(create(dto).then()))
@@ -122,13 +124,14 @@ public class InventoryService {
                 });
     }
 
-    private void publishLabelIfChanged(StockLabel oldLabel, Inventory inventory) {
+    private Mono<Void> publishLabelIfChanged(StockLabel oldLabel, Inventory inventory) {
         StockLabel newLabel = stockLabel(inventory.getStock());
         if (!newLabel.equals(oldLabel)) {
             LOGGER.debug("Stock label for product {} changed from {} to {}",
                     inventory.getProductId(), oldLabel, newLabel);
-            labelPublisher.publish(inventory.getProductId(), newLabel);
+            return labelPublisher.publish(inventory.getProductId(), newLabel, inventory.getVersion());
         }
+        return Mono.empty();
     }
 
     private StockLabel stockLabel(int stock) {

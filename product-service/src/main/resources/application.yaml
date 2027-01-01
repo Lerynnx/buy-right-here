@@ -54,7 +54,6 @@ spring:
 app:
   inventory:
     base-url: ${INVENTORY_SERVICE_URL:http://localhost:8085}
-    batch-path: ${INVENTORY_BATCH_PATH:/inventory/batch}
     import-batch-size: ${APP_IMPORT_BATCH_SIZE:200}
   task-executor:
     core-pool-size: ${APP_TASK_EXECUTOR_CORE_POOL_SIZE:2}

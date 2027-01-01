@@ -37,6 +37,7 @@ class InventoryApiClientIntegrationTest {
     private AtomicReference<String> lastRequestBody;
     private AtomicReference<String> lastRequestMethod;
     private AtomicReference<String> lastRequestUri;
+    private AtomicReference<String> lastAuthorization;
     private ObjectMapper objectMapper;
 
     @BeforeEach
@@ -45,6 +46,7 @@ class InventoryApiClientIntegrationTest {
         lastRequestBody = new AtomicReference<>();
         lastRequestMethod = new AtomicReference<>();
         lastRequestUri = new AtomicReference<>();
+        lastAuthorization = new AtomicReference<>();
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/", this::handleRequest);
         server.start();
@@ -89,38 +91,57 @@ class InventoryApiClientIntegrationTest {
     }
 
     @Test
+    void readsAllInventories() {
+        assertEquals(List.of(INVENTORY), client.getAllInventories());
+        assertEquals("GET", lastRequestMethod.get());
+    }
+
+    @Test
     void propagatesNotFoundResponsesFromInventoryApi() {
         assertThrows(HttpClientErrorException.NotFound.class,
                 () -> client.getInventoryByProductId(999L));
     }
 
     @Test
-    void createsUpdatesAndDeletesInventoryUsingExpectedPayloads() throws Exception {
-        InventoryDTO created = client.createInventory(INVENTORY);
-        assertEquals(INVENTORY, created);
+    void createsInventoryWithTheServiceToken() throws Exception {
+        assertEquals(INVENTORY, client.createInventory(INVENTORY));
+
+        assertEquals("POST", lastRequestMethod.get());
         assertEquals(objectMapper.writeValueAsString(INVENTORY), lastRequestBody.get());
-
-        InventoryDTO updated = new InventoryDTO(10L, 1L, 30, true);
-        assertEquals(updated, client.updateInventory(1L, updated));
-        assertEquals(objectMapper.writeValueAsString(updated), lastRequestBody.get());
-
-        client.deleteInventory(1L);
-        assertEquals("DELETE", lastRequestMethod.get());
+        assertEquals("Bearer test-service-token", lastAuthorization.get());
     }
 
     @Test
-    void readsAllAndSendsBatchUpdates() throws Exception {
-        assertEquals(List.of(INVENTORY), client.getAllInventories());
+    void updatesInventoryWithTheServiceToken() throws Exception {
+        InventoryDTO updated = new InventoryDTO(10L, 1L, 30, true);
 
+        assertEquals(updated, client.updateInventory(1L, updated));
+
+        assertEquals("PUT", lastRequestMethod.get());
+        assertEquals(objectMapper.writeValueAsString(updated), lastRequestBody.get());
+        assertEquals("Bearer test-service-token", lastAuthorization.get());
+    }
+
+    @Test
+    void deletesInventoryWithTheServiceToken() {
+        client.deleteInventory(1L);
+        assertEquals("DELETE", lastRequestMethod.get());
+        assertEquals("Bearer test-service-token", lastAuthorization.get());
+    }
+
+    @Test
+    void sendsBatchUpdatesWithTheServiceToken() throws Exception {
         client.createOrUpdateInventories(List.of(INVENTORY), "/inventory/batch");
 
         assertEquals("POST", lastRequestMethod.get());
         assertEquals(objectMapper.writeValueAsString(List.of(INVENTORY)), lastRequestBody.get());
+        assertEquals("Bearer test-service-token", lastAuthorization.get());
     }
 
     private void handleRequest(HttpExchange exchange) throws IOException {
         lastRequestMethod.set(exchange.getRequestMethod());
         lastRequestUri.set(exchange.getRequestURI().toString());
+        lastAuthorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
         lastRequestBody.set(new String(exchange.getRequestBody().readAllBytes()));
 
         String path = exchange.getRequestURI().getPath();

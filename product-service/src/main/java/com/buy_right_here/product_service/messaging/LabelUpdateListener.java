@@ -56,7 +56,7 @@ public class LabelUpdateListener {
                 : MDC.putCloseable(ApplicationConstants.TRACE_ID_MDC_KEY, event.traceId());
         try (traceContext) {
             try {
-                stockLabelService.updateLabel(event.productId(), event.stockLabel());
+                stockLabelService.updateLabel(event);
                 meterRegistry.counter(ApplicationConstants.INVENTORY_EVENTS_METRIC,
                         ApplicationConstants.EVENT_TAG, ApplicationConstants.EVENT_INVENTORY_UPDATED,
                         ApplicationConstants.RESULT_TAG, ApplicationConstants.SUCCESS_RESULT).increment();

@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
@@ -17,4 +18,13 @@ public class Inventory {
     private int stock;
     @Column("is_active")
     private boolean active;
+    @Version
+    private Long version;
+
+    public Inventory(Long id, long productId, int stock, boolean active) {
+        this.id = id;
+        this.productId = productId;
+        this.stock = stock;
+        this.active = active;
+    }
 }

@@ -21,16 +21,19 @@ public class ProductService {
     private static final Logger LOGGER = LoggerFactory.getLogger(ProductService.class);
     private final ProductRepository productRepository;
     private final InventoryApiClient inventoryApiClient;
+    private final ProductInventorySyncService inventorySyncService;
     private final ProductMapper productMapper;
     private final MeterRegistry meterRegistry;
 
     public ProductService(
             ProductRepository productRepository,
             InventoryApiClient inventoryApiClient,
+            ProductInventorySyncService inventorySyncService,
             ProductMapper productMapper,
             MeterRegistry meterRegistry) {
         this.productRepository = productRepository;
         this.inventoryApiClient = inventoryApiClient;
+        this.inventorySyncService = inventorySyncService;
         this.productMapper = productMapper;
         this.meterRegistry = meterRegistry;
     }
@@ -76,8 +79,11 @@ public class ProductService {
         return null;
     }
 
-    //?Lo correcto seria llamar desde aqui al InventoryApiClient para crear o actualizar el inventario o que sea la gateway la que haga la llamada al InventoryApiClient?
     public String createOrUpdateProduct(Product product) {
+        if (product.getId() > 0) {
+            productRepository.findById(product.getId())
+                    .ifPresent(existing -> product.setStockLabel(existing.getStockLabel()));
+        }
         Product saved = productRepository.save(product);
         recordOperation("create_or_update", true);
         LOGGER.info("Product {} was created or updated", saved.getId());
@@ -85,15 +91,13 @@ public class ProductService {
     }
 
     public boolean deleteProduct(Long id) {
-        if (!productRepository.existsById(id)) {
+        if (!inventorySyncService.deleteProductAndQueueInventory(id)) {
             recordOperation("delete", false);
             LOGGER.debug("Product {} was not found for deletion", id);
             return false;
         }
-        productRepository.deleteById(id);
-        inventoryApiClient.deleteInventory(id);
         recordOperation("delete", true);
-        LOGGER.info("Product {} was deleted", id);
+        LOGGER.info("Product {} was deleted and its inventory cleanup was queued", id);
         return true;
     }
 

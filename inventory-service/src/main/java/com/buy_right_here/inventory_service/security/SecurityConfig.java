@@ -43,11 +43,14 @@ public class SecurityConfig {
                         .hasRole(ApplicationConstants.INVENTORY_WRITE_ROLE)
                         .pathMatchers(HttpMethod.POST, ApplicationConstants.INVENTORY_PATH,
                                 ApplicationConstants.INVENTORY_PATH + "/**")
-                        .hasAnyRole(ApplicationConstants.ADMIN_ROLE, ApplicationConstants.MANAGER_ROLE)
+                        .hasAnyRole(ApplicationConstants.ADMIN_ROLE, ApplicationConstants.MANAGER_ROLE,
+                                ApplicationConstants.INVENTORY_WRITE_ROLE)
                         .pathMatchers(HttpMethod.PUT, ApplicationConstants.INVENTORY_PATH + "/**")
-                        .hasAnyRole(ApplicationConstants.ADMIN_ROLE, ApplicationConstants.MANAGER_ROLE)
+                        .hasAnyRole(ApplicationConstants.ADMIN_ROLE, ApplicationConstants.MANAGER_ROLE,
+                                ApplicationConstants.INVENTORY_WRITE_ROLE)
                         .pathMatchers(HttpMethod.DELETE, ApplicationConstants.INVENTORY_PATH + "/**")
-                        .hasAnyRole(ApplicationConstants.ADMIN_ROLE, ApplicationConstants.MANAGER_ROLE)
+                        .hasAnyRole(ApplicationConstants.ADMIN_ROLE, ApplicationConstants.MANAGER_ROLE,
+                                ApplicationConstants.INVENTORY_WRITE_ROLE)
                         .pathMatchers(ApplicationConstants.INVENTORY_PATH + "/**").authenticated()
                         .anyExchange().authenticated())
                 .oauth2ResourceServer(oauth -> oauth

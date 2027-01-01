@@ -56,23 +56,16 @@ public class InventoryApiClient {
     public InventoryDTO createInventory(InventoryDTO inventoryDTO) {
         return restClient.post()
                 .uri(ApplicationConstants.INVENTORY_PATH)
+                .headers(headers -> headers.setBearerAuth(inventoryServiceAccessToken()))
                 .body(inventoryDTO)
                 .retrieve()
                 .body(new ParameterizedTypeReference<InventoryDTO>() {});
     }
 
     public void createOrUpdateInventories(List<InventoryDTO> inventories, String batchPath) {
-        var authorizeRequest = OAuth2AuthorizeRequest
-                .withClientRegistrationId("inventory-service")
-                .principal("product-service")
-                .build();
-        var authorizedClient = authorizedClientManager.authorize(authorizeRequest);
-        if (authorizedClient == null || authorizedClient.getAccessToken() == null) {
-            throw new IllegalStateException("Unable to obtain service token for inventory-service");
-        }
         restClient.post()
                 .uri(batchPath)
-                .headers(headers -> headers.setBearerAuth(authorizedClient.getAccessToken().getTokenValue()))
+                .headers(headers -> headers.setBearerAuth(inventoryServiceAccessToken()))
                 .body(inventories)
                 .retrieve()
                 .toBodilessEntity();
@@ -81,16 +74,29 @@ public class InventoryApiClient {
     public InventoryDTO updateInventory(Long productId, InventoryDTO inventoryDTO) {
         return restClient.put()
                 .uri(ApplicationConstants.INVENTORY_PRODUCT_PATH, productId)
+                .headers(headers -> headers.setBearerAuth(inventoryServiceAccessToken()))
                 .body(inventoryDTO)
                 .retrieve()
                 .body(new ParameterizedTypeReference<InventoryDTO>() {});
     }
 
-    //For cascading delete when a product is deleted, we can call this method to delete the corresponding inventory.
     public void deleteInventory(Long productId) {
         restClient.delete()
                 .uri(ApplicationConstants.INVENTORY_PRODUCT_PATH, productId)
+                .headers(headers -> headers.setBearerAuth(inventoryServiceAccessToken()))
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    private String inventoryServiceAccessToken() {
+        var authorizeRequest = OAuth2AuthorizeRequest
+                .withClientRegistrationId("inventory-service")
+                .principal("product-service")
+                .build();
+        var authorizedClient = authorizedClientManager.authorize(authorizeRequest);
+        if (authorizedClient == null || authorizedClient.getAccessToken() == null) {
+            throw new IllegalStateException("Unable to obtain service token for inventory-service");
+        }
+        return authorizedClient.getAccessToken().getTokenValue();
     }
 }
