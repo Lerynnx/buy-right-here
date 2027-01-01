@@ -12,137 +12,6 @@
     "composite": true,
     "clientRole": false
   },
-  "userProfile": {
-    "unmanagedAttributePolicy": "DISABLED",
-    "attributes": [
-      {
-        "name": "username",
-        "displayName": "${username}",
-        "validations": {
-          "length": {
-            "min": 3,
-            "max": 255
-          },
-          "username-prohibited-characters": {},
-          "up-username-not-idn-homographs": {}
-        },
-        "permissions": {
-          "view": ["admin", "user"],
-          "edit": ["admin", "user"]
-        }
-      },
-      {
-        "name": "email",
-        "displayName": "${email}",
-        "required": {
-          "roles": ["user"]
-        },
-        "validations": {
-          "length": {
-            "max": 255
-          },
-          "email": {}
-        },
-        "permissions": {
-          "view": ["admin", "user"],
-          "edit": ["admin", "user"]
-        }
-      },
-      {
-        "name": "firstName",
-        "displayName": "${firstName}",
-        "validations": {
-          "length": {
-            "max": 255
-          },
-          "person-name-prohibited-characters": {}
-        },
-        "permissions": {
-          "view": ["admin", "user"],
-          "edit": ["admin", "user"]
-        }
-      },
-      {
-        "name": "lastName",
-        "displayName": "${lastName}",
-        "validations": {
-          "length": {
-            "max": 255
-          },
-          "person-name-prohibited-characters": {}
-        },
-        "permissions": {
-          "view": ["admin", "user"],
-          "edit": ["admin", "user"]
-        }
-      },
-      {
-        "name": "phone",
-        "displayName": "Phone",
-        "validations": {
-          "length": {
-            "max": 50
-          }
-        },
-        "permissions": {
-          "view": ["admin", "user"],
-          "edit": ["admin", "user"]
-        }
-      },
-      {
-        "name": "streetAddress",
-        "displayName": "Street address",
-        "validations": {
-          "length": {
-            "max": 255
-          }
-        },
-        "permissions": {
-          "view": ["admin", "user"],
-          "edit": ["admin", "user"]
-        }
-      },
-      {
-        "name": "city",
-        "displayName": "City",
-        "validations": {
-          "length": {
-            "max": 100
-          }
-        },
-        "permissions": {
-          "view": ["admin", "user"],
-          "edit": ["admin", "user"]
-        }
-      },
-      {
-        "name": "postalCode",
-        "displayName": "Postal code",
-        "validations": {
-          "length": {
-            "max": 20
-          }
-        },
-        "permissions": {
-          "view": ["admin", "user"],
-          "edit": ["admin", "user"]
-        }
-      },
-      {
-        "name": "country",
-        "displayName": "Country",
-        "validations": {
-          "length": {
-            "max": 100
-          }
-        },
-        "permissions": {
-          "view": ["admin", "user"],
-          "edit": ["admin", "user"]
-        }
-      }
-    ]
-  },
   "clients": [
     {
       "clientId": "frontend",
@@ -285,7 +154,13 @@
             "CUSTOMER",
             "offline_access",
             "uma_authorization"
-          ]
+          ],
+          "client": {
+            "account": [
+              "manage-account",
+              "view-profile"
+            ]
+          }
         },
         "clientRole": false
       }
@@ -317,6 +192,12 @@
           "temporary": false
         }
       ],
+      "clientRoles": {
+        "account": [
+          "manage-account",
+          "view-profile"
+        ]
+      },
       "realmRoles": [
         "ADMIN"
       ]
@@ -346,6 +227,12 @@
           "temporary": false
         }
       ],
+      "clientRoles": {
+        "account": [
+          "manage-account",
+          "view-profile"
+        ]
+      },
       "realmRoles": [
         "MANAGER"
       ]
