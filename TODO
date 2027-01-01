@@ -27,6 +27,4 @@ Notify service --> Gateway(SSE) --> UI alert
 Send email to user
 
 
-To be resolved: although the catalogue responds correctly, the local Zipkin API continues to return an empty list of services; for the time being, its search examples will not find any traces until the applications report spans. JSON and `git diff --check` passed.
-
 To migrate inventory-service to Quarkus, we will need to replace Zipkin with OpenTelemetry

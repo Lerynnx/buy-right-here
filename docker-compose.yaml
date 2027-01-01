@@ -237,7 +237,7 @@ services:
       PRODUCT_SERVICE_URL: http://product-service:8084
       INVENTORY_SERVICE_URL: http://inventory-service:8085
       CART_SERVICE_URL: http://cart-service:8086
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
       LOG_FILE: /app/logs/api-gateway.log
     volumes:
       - ./api-gateway/logs:/app/logs
@@ -335,7 +335,7 @@ services:
     environment:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8081/realms/buy-right-here
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/buy-right-here/protocol/openid-connect/certs
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
       SPRING_R2DBC_URL: r2dbc:postgresql://inventory-db:5432/inventory
       SPRING_R2DBC_USERNAME: inventory
       SPRING_R2DBC_PASSWORD: inventory
@@ -369,7 +369,7 @@ services:
       KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/buy-right-here/protocol/openid-connect/token
       KEYCLOAK_PRODUCT_SERVICE_CLIENT_ID: product-service
       KEYCLOAK_PRODUCT_SERVICE_CLIENT_SECRET: ${PRODUCT_SERVICE_CLIENT_SECRET:-product-service-dev-secret}
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_DATASOURCE_URL: jdbc:postgresql://product-db:5432/product
@@ -407,7 +407,7 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       PRODUCT_SERVICE_URL: http://product-service:8084
       CART_TTL: 30d
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin:9411/api/v2/spans
       LOG_FILE: /app/logs/cart-service.log
     volumes:
       - ./cart-service/logs:/app/logs
